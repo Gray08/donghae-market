@@ -112,6 +112,15 @@ svg.ic{width:20px;height:20px;flex:none}
 .btn.soft{background:var(--paper);border-color:var(--line);color:var(--ink)}
 .btn.kakao{background:#fee500;color:#191919;border-color:#e6cf00}
 .sendrow .btn.kakao{font-size:18px;min-height:54px}
+/* 카톡 QR: PC(마우스·넓은 화면)에서만 보인다 */
+.kqr{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  .kqr:not([hidden]){display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+}
+.kqr .code{flex:0 0 112px;width:112px;height:112px;background:#fff;border-radius:8px;overflow:hidden}
+.kqr .code svg{display:block;width:100%;height:100%}
+.kqr .txt{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:15px;line-height:1.5}
+.kqr .txt span{color:var(--mute);font-size:14px}
 .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 
@@ -663,6 +672,7 @@ footer b{color:var(--ink)}
             </div>
             <p class="small" style="margin-top:10px">문자 앱이 열리지 않으면 내용을 복사해서 <b class="num js-telnum">000-0000-0000</b>으로 보내 주세요.</p>
             <p class="small js-kakao" style="margin-top:6px" hidden>카톡으로 보내기를 누르면 주문 내용이 복사되고 동해마켓 카카오톡 채팅방이 열립니다. 채팅창에 <b>붙여넣기</b> 후 전송해 주세요.</p>
+            <div class="kqr" hidden><div class="code" aria-hidden="true"></div><div class="txt"><b>휴대폰으로 찍어 주세요</b><span>카메라로 QR을 찍으면 동해마켓 카톡 주문방이 열립니다. 위 주문 내용을 복사해 붙여 넣어 보내 주세요.</span></div></div>
           </div>
         </div>
       </div>
@@ -771,6 +781,7 @@ footer b{color:var(--ink)}
             <a class="btn line js-tel" href="tel:000-0000-0000"><svg class="ic"><use href="#i-tel"/></svg>전화</a>
             <a class="btn kakao js-kakao" id="askKakao" hidden><svg class="ic"><use href="#i-talk"/></svg>카톡 문의</a>
           </div>
+          <div class="kqr" hidden><div class="code" aria-hidden="true"></div><div class="txt"><b>휴대폰으로 찍어 주세요</b><span>카메라로 QR을 찍으면 동해마켓 카톡 채팅방이 바로 열립니다.</span></div></div>
         </div>
         <figure class="map" style="margin:0">
           <svg viewBox="0 0 320 200" role="img" aria-label="죽도시장 옆 골목에 동해마켓이 있는 예시 약도">
@@ -822,6 +833,120 @@ footer b{color:var(--ink)}
   const md = s => { const p = String(s).split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일'; };
   const hourTxt = t => t < 12 ? '오전 ' + t + '시' : t === 12 ? '낮 12시' : '오후 ' + (t - 12) + '시';
   const telDigits = () => String(가게.전화).replace(/[^0-9+]/g, '');
+  /* QR 코드 생성 (tools/qr.js 와 같은 코드, 외부 라이브러리 없음) */
+  function qrMatrix(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    // 버전별: [전체 코드워드, 블록당 ECC, 블록 수, 정렬패턴 위치]
+    const V = { 2: [44, 16, 1, 18], 3: [70, 26, 1, 22], 4: [100, 18, 2, 26], 5: [134, 24, 2, 30] };
+    let ver = 0;
+    for (const v of [2, 3, 4, 5]) { const [t, e, b] = V[v]; if (bytes.length + 2 <= t - e * b) { ver = v; break; } }
+    if (!ver) return null;
+    const [total, eccLen, nb, align] = V[ver];
+    const dataLen = total - eccLen * nb;
+    // 비트열: 모드(0100) + 길이(8) + 데이터 + 종결 + 채움
+    const bits = [];
+    const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, dataLen * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0; data.length < dataLen; p++) data.push(p % 2 ? 0x11 : 0xEC);
+    // 리드-솔로몬 (GF(256), 0x11D)
+    const EXP = new Array(512), LOG = new Array(256);
+    for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+    let gen = [1];
+    for (let i = 0; i < eccLen; i++) {
+      const g = new Array(gen.length + 1).fill(0);
+      gen.forEach((c, j) => { g[j] ^= c; g[j + 1] ^= mul(c, EXP[i]); });
+      gen = g;
+    }
+    const rs = msg => {
+      const r = msg.concat(new Array(eccLen).fill(0));
+      for (let i = 0; i < msg.length; i++) { const c = r[i]; if (c) for (let j = 0; j < gen.length; j++) r[i + j] ^= mul(gen[j], c); }
+      return r.slice(msg.length);
+    };
+    const per = dataLen / nb, blocks = [], eccs = [];
+    for (let b = 0; b < nb; b++) { const d = data.slice(b * per, (b + 1) * per); blocks.push(d); eccs.push(rs(d)); }
+    const cw = [];
+    for (let i = 0; i < per; i++) blocks.forEach(d => cw.push(d[i]));
+    for (let i = 0; i < eccLen; i++) eccs.forEach(e => cw.push(e[i]));
+    // 행렬
+    const n = ver * 4 + 17;
+    const M = [...Array(n)].map(() => new Array(n).fill(0));
+    const F = [...Array(n)].map(() => new Array(n).fill(false));
+    const set = (x, y, v) => { M[y][x] = v ? 1 : 0; F[y][x] = true; };
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= n || y >= n) continue;
+        const d = Math.max(Math.abs(dx), Math.abs(dy)); set(x, y, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+    for (let i = 0; i < n; i++) { if (!F[6][i]) set(i, 6, i % 2 === 0); if (!F[i][6]) set(6, i, i % 2 === 0); }
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(align + dx, align + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    // 형식 정보 자리 예약
+    const fmtCells = [];
+    for (let i = 0; i <= 5; i++) fmtCells.push([8, i]);
+    fmtCells.push([8, 7], [8, 8], [7, 8]);
+    for (let i = 9; i < 15; i++) fmtCells.push([14 - i, 8]);
+    const fmtCells2 = [];
+    for (let i = 0; i < 8; i++) fmtCells2.push([n - 1 - i, 8]);
+    for (let i = 8; i < 15; i++) fmtCells2.push([8, n - 15 + i]);
+    fmtCells.concat(fmtCells2).forEach(([x, y]) => set(x, y, 0));
+    set(8, n - 8, 1); // 어두운 모듈
+    // 데이터 배치 (지그재그)
+    let k = 0;
+    for (let right = n - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n - 1 - vert : vert;
+        if (!F[y][x] && k < cw.length * 8) { M[y][x] = (cw[k >> 3] >> (7 - (k & 7))) & 1; k++; }
+      }
+    }
+    const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+      (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const build = mask => {
+      const A = M.map(r => r.slice());
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && MASKS[mask](x, y)) A[y][x] ^= 1;
+      const d = (0 << 3) | mask; // 오류정정 M = 00
+      let rem = d; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+      const fb = ((d << 10) | rem) ^ 0x5412;
+      fmtCells.forEach(([x, y], i) => { A[y][x] = (fb >> i) & 1; });
+      fmtCells2.forEach(([x, y], i) => { A[y][x] = (fb >> i) & 1; });
+      return A;
+    };
+    const penalty = A => {
+      let p = 0;
+      for (let pass = 0; pass < 2; pass++) for (let a = 0; a < n; a++) {
+        let run = 1;
+        for (let b = 1; b < n; b++) {
+          const c = pass ? A[b][a] : A[a][b], prev = pass ? A[b - 1][a] : A[a][b - 1];
+          if (c === prev) { run++; if (b === n - 1 && run >= 5) p += run - 2; }
+          else { if (run >= 5) p += run - 2; run = 1; }
+        }
+      }
+      for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { const c = A[y][x]; if (c === A[y][x + 1] && c === A[y + 1][x] && c === A[y + 1][x + 1]) p += 3; }
+      let dark = 0; A.forEach(r => r.forEach(c => { dark += c; }));
+      p += Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+      return p;
+    };
+    let best = null, bestP = Infinity;
+    for (let m = 0; m < 8; m++) { const A = build(m); const p = penalty(A); if (p < bestP) { bestP = p; best = A; } }
+    return best;
+  }
+  
+  function qrSvg(text, title) {
+    const A = qrMatrix(text); if (!A) return '';
+    const n = A.length, q = 4; let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (A[y][x]) d += 'M' + (x + q) + ' ' + (y + q) + 'h1v1h-1z';
+    return '<svg viewBox="0 0 ' + (n + q * 2) + ' ' + (n + q * 2) + '" shape-rendering="crispEdges" role="img" aria-label="' + (title || 'QR 코드') + '">' +
+      '<rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#111"/></svg>';
+  }
+
   const priced = f => typeof f.가격 === 'number' && f.가격 > 0;
   /* 카카오톡 주소: 오픈채팅(open.kakao.com/o/…) 또는 채널(pf.kakao.com/_…)만 허용한다 */
   const kakaoUrl = () => {
@@ -851,6 +976,8 @@ footer b{color:var(--ink)}
     $$('.js-tel').forEach(e => e.href = 'tel:' + telDigits());
     const kk = kakaoUrl();
     $$('.js-kakao').forEach(e => e.hidden = !kk);
+    const qsvg = kk ? qrSvg(kk, '동해마켓 카톡 QR 코드') : '';
+    $$('.kqr').forEach(e => { e.hidden = !qsvg; e.querySelector('.code').innerHTML = qsvg; });
     if (kk) $('#askKakao').href = kk; else $('#askKakao').removeAttribute('href');
     const hours = hourTxt(가게.여는시간) + ' ~ ' + hourTxt(가게.닫는시간);
     $('#heroHours').textContent = hours;
