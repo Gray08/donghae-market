@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동해마켓 | 그날 들어온 동해 생선</title>
+<meta name="claude:search" content="포항 죽도시장 근처의 작은 수산물 가게(가상) 동해마켓의 한 페이지 웹사이트입니다. 오늘 들어온 생선을 가격표 모양 카드로 보고, 생선·양·손질 방법·찾으러 올 시간을 고르면 주문 문자가 자동으로 완성됩니다. 크라프트지와 빨간 도장 같은 시장 가게 분위기에 직접 그린 생선 그림을 썼습니다. 수산물 가게 홈페이지, 동네 가게 랜딩 페이지.">
+<meta name="description" content="포항 죽도시장 근처 작은 수산물 가게, 동해마켓(가상). 그날 들어온 동해 생선을 손질해 드립니다. 문자로 주문하세요.">
+
+<script>
+/* ==========================================================
+   ★ 사장님 수정 칸 ★
+   매일 아침 이 칸만 고치면 됩니다.
+   입고판, 주문 도우미, 첫 화면 가격표가 함께 바뀝니다.
+   - 따옴표(" ")와 쉼표(,)는 지우지 마세요.
+   - 가격을 null 로 두면 "오늘 시세 · 문자 문의"로 나옵니다.
+   - 상태는 "많음", "조금", "품절" 중 하나를 적으세요.
+   - 사진: hello 폴더에 사진을 넣고 파일 이름을 적으면
+     그림 대신 사진이 나옵니다. 예) 사진: "godeungeo.jpg"
+   - 그림: mackerel(고등어) yellowtail(방어) sandfish(도루묵)
+           flounder(가자미) crab(대게) gwamegi(과메기)
+   ========================================================== */
+var 가게 = {
+  이름: "동해마켓",
+  전화: "000-0000-0000",          // 예시 번호입니다. 문자를 받을 수 있는 휴대폰 번호로 바꾸세요.
+  카카오채널: "https://open.kakao.com/o/szpeSF0i", // 카카오톡 오픈채팅 주소 또는 채널 채팅 주소(https://pf.kakao.com/_…/chat)
+                                   // 비워 두면 카톡 버튼이 나오지 않습니다.
+  위치: "포항 죽도시장 근처",
+  여는시간: 7,                     // 오전 7시 (24시간 기준 숫자)
+  닫는시간: 19,                    // 오후 7시
+  쉬는날: "매월 둘째·넷째 일요일",
+  주차: "죽도시장 공영주차장 이용 (가게까지 걸어서 약 5분)",
+  손질비: 0,                       // 0이면 "손질 무료". 받는다면 1개당 금액을 숫자로.
+  입고날짜: "2026-12-09"           // 오늘 날짜로 고쳐 주세요. 날짜가 지나면 안내가 자동으로 뜹니다.
+};
+
+var 오늘의생선 = [
+  { 이름: "고등어", 그림: "mackerel", 사진: "", 단위: "마리", 가격: 7500, 상태: "많음",
+    손질: ["구이용 반 갈라", "조림용 토막", "뼈 발라 순살", "통째로(내장만 제거)"],
+    메모: "오늘 새벽 구룡포 위판장에서 골라 왔습니다." },
+  { 이름: "과메기", 그림: "gwamegi", 사진: "", 단위: "팩", 가격: 15000, 상태: "많음",
+    손질: ["껍질 벗겨 손질 완료", "쌈채소 함께 담기"],
+    메모: "12월 포항 제철. 10쪽 한 팩입니다." },
+  { 이름: "방어", 그림: "yellowtail", 사진: "", 단위: "팩", 가격: 25000, 상태: "조금",
+    손질: ["회 썰기", "구이용 토막"],
+    메모: "대방어. 오늘 물량이 적습니다." },
+  { 이름: "대게", 그림: "crab", 사진: "", 단위: "마리", 가격: null, 상태: "조금",
+    손질: ["쪄서 손질", "통째로"],
+    메모: "크기마다 값이 달라 문자로 알려 드립니다." },
+  { 이름: "참가자미", 그림: "flounder", 사진: "", 단위: "마리", 가격: 6000, 상태: "많음",
+    손질: ["구이용 손질", "조림용 토막", "세꼬시(뼈째 회)"],
+    메모: "살이 두툼한 겨울 가자미입니다." },
+  { 이름: "도루묵", 그림: "sandfish", 사진: "", 단위: "팩", 가격: 8000, 상태: "품절",
+    손질: ["찌개용 손질"],
+    메모: "오늘은 들어오지 않았습니다." }
+];
+
+/* 손님 후기: 실제 손님께 받은 후기만 넣으세요. 비어 있으면 화면에 나오지 않습니다.
+   예) { 내용: "고등어 손질이 깔끔해요.", 이름: "김○○ 님", 날짜: "2026-12-01" } */
+var 손님후기 = [];
+
+</script>
+
+<style>
+/*
+VOICE  죽도시장 골목 가게 사장님이 직접 건네는 말투. 친근하고 짧게.
+IDEA   생선 상자에 꽂힌 가격표와 크라프트 포장지, 빨간 확인 도장.
+PICTURE 얼음 위 고등어가 담긴 나무 상자와 손글씨 가격표 장면.
+COLOUR 크라프트(바탕) · 동해 남색(보조) · 도장 빨강(강조).
+TYPE / LAYOUT 시스템 고딕, 휴대폰 한 줄 흐름 · 위 고정 메뉴 · 아래 고정 주문 바.
+*/
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f3e9d6,#1c1915);
+  --bg2:light-dark(#eadcc1,#25211b);
+  --paper:light-dark(#fffdf8,#2b2620);
+  --ink:light-dark(#2a231d,#f2eadd);
+  --mute:light-dark(#62574a,#bdb1a0);
+  --line:light-dark(#d8c7a8,#40392f);
+  --sea:light-dark(#0e4a66,#7cc0e0);
+  --sea-bg:light-dark(#0e4a66,#163a4c);
+  --red:light-dark(#b42e1b,#ff8a73);
+  --tray:light-dark(#e3eef0,#22323a);
+  --ok:light-dark(#1f6b4a,#7ed3a5);
+  --warn:light-dark(#8a5a00,#f0c068);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{line-height:1.25;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,5vw,34px);margin-bottom:6px}
+h3{font-size:19px}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,18px)}
+.band{padding:clamp(40px,6vw,72px) 0}
+.lead{color:var(--mute);margin-bottom:22px}
+.small{font-size:14px;color:var(--mute)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+svg.ic{width:20px;height:20px;flex:none}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 20px;border-radius:12px;border:2px solid transparent;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--red);color:#fff}
+:root[data-theme=dark] .btn.primary{color:#2a120c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{color:#2a120c}}
+.btn.line{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn.soft{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.btn.kakao{background:#fee500;color:#191919;border-color:#e6cf00}
+.sendrow .btn.kakao{font-size:18px;min-height:54px}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+
+/* 상단 메뉴 */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:58px}
+.brand{font-weight:800;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px;flex:none}
+.brand .dot{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--red);color:var(--red);display:grid;place-items:center;font-size:13px;font-weight:800}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;padding:10px 11px;border-radius:8px;font-size:15px;font-weight:600;color:var(--mute)}
+.nav a:hover{color:var(--ink);background:var(--bg2)}
+.menu-btn{display:none}
+@media (max-width:860px){
+  .menu-btn{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;margin:0;padding:6px max(4vw,18px) 12px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 10px 20px rgba(0,0,0,.08)}
+  .nav.open{display:flex}
+  .nav a{padding:14px 10px;font-size:17px;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0}
+  .nav a:last-child{border-bottom:0}
+}
+
+/* 날짜 안내 */
+.stale{background:#fff1c9;color:#4a3500;border-bottom:1px solid #e8cf86;font-size:15px}
+.stale .wrap{padding-top:10px;padding-bottom:10px}
+
+/* 첫 화면 */
+.hero{padding:clamp(28px,5vw,56px) 0 clamp(36px,5vw,64px);background:
+  radial-gradient(circle at 15% 10%,rgba(255,255,255,.35),transparent 40%),var(--bg)}
+.hero .wrap{display:grid;gap:18px;align-items:center}
+.hero .where{font-size:15px;color:var(--mute);font-weight:600}
+.hero h1{font-size:clamp(30px,6.4vw,50px);line-height:1.12;margin:6px 0 12px}
+.hero h1 em{font-style:normal;color:var(--sea)}
+.hero .sub{color:var(--mute);max-width:34em}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero .acts .btn.primary{flex:1 1 220px;font-size:18px;min-height:56px}
+.hero .acts .btn.line{flex:1 1 160px}
+@media (max-width:599px){.hero .acts{display:grid;grid-template-columns:minmax(0,1fr)}}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:15px;color:var(--mute)}
+.hero .facts b{color:var(--ink)}
+.scene{width:100%;max-width:560px;justify-self:center;aspect-ratio:520/400}
+.scene svg{width:100%;height:100%;display:block}
+.sc-bg{fill:var(--tray)}
+@media (min-width:860px){.hero .wrap{grid-template-columns:1.05fr 1fr}.scene{order:2}}
+
+/* 입고판 */
+.boardhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:22px}
+.datechip{display:inline-flex;align-items:center;gap:6px;background:var(--sea-bg);color:#fff;padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card .pic{background:
+  radial-gradient(ellipse 18px 10px at 12% 82%,rgba(255,255,255,.9),transparent 70%),
+  radial-gradient(ellipse 22px 12px at 34% 90%,rgba(255,255,255,.85),transparent 70%),
+  radial-gradient(ellipse 16px 9px at 58% 86%,rgba(255,255,255,.9),transparent 70%),
+  radial-gradient(ellipse 20px 11px at 82% 90%,rgba(255,255,255,.85),transparent 70%),
+  linear-gradient(180deg,light-dark(#eaf3f5,#22323a) 0%,light-dark(#d5e6eb,#1b2a31) 100%);aspect-ratio:2/1;display:grid;place-items:center;padding:18px 28px;overflow:hidden}
+.card .pic svg,.card .pic img{width:100%;height:100%;max-height:100%;object-fit:contain}
+.card .pic img{object-fit:cover;border-radius:8px}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h3{font-size:21px}
+.card .memo{color:var(--mute);font-size:15px;flex:1}
+.ptag{position:relative;align-self:flex-start;display:inline-flex;align-items:baseline;gap:4px;max-width:100%;background:#fffdf6;color:#b42e1b;border:1px solid #d9c9a6;border-radius:4px 10px 10px 4px;padding:5px 12px 5px 22px;font-weight:800;font-size:20px;line-height:1.3;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.ptag::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--tray);border:1px solid #c9b48a}
+.ptag small{font-size:13px;color:#6b5a3e;font-weight:600}
+.ptag.ask{font-size:15px;font-weight:700}
+.st{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;border:1.5px solid currentColor}
+.st.many{color:var(--ok)}.st.few{color:var(--warn)}.st.out{color:var(--mute)}
+.card.out .pic{filter:grayscale(1);opacity:.55}
+.card.out h3{color:var(--mute)}
+.card .add{margin-top:4px}
+.examplenote{margin-top:14px}
+
+/* 손질 고등어 */
+.mack{background:var(--sea-bg);color:#fff}
+.mack .lead{color:#cfe3ec}
+.mack h2{color:#fff}
+.cuts{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.cut{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px}
+.cut svg{width:100%;height:96px;display:block;margin-bottom:10px}
+.cut h3{color:#fff}
+.cut p{color:#d5e6ee;font-size:15px}
+.cut .for{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:#ffd9cf}
+.mack .btn.primary{margin-top:22px}
+
+/* 주문 도우미 */
+.ord{display:grid;gap:16px}
+@media (min-width:900px){.ord{grid-template-columns:1.1fr .9fr;align-items:start}.ord .right{position:sticky;top:80px}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h3{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.panel h3 .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:15px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.chip[aria-pressed=true],.chip[aria-checked=true]{border-color:var(--sea);background:var(--sea-bg);color:#fff;font-weight:700}
+.chip:disabled{opacity:.45;text-decoration:line-through;cursor:not-allowed}
+.sub-step{margin-top:16px}
+.sub-step>label,.sub-step>.lab{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.qty button{width:48px;height:48px;border:0;background:var(--bg);color:var(--ink);font-size:24px;cursor:pointer}
+.qty output{min-width:72px;text-align:center;font-weight:800;font-size:19px}
+.addrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.addrow .btn{flex:1 1 200px}
+.cartlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cartlist li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:10px}
+.cartlist li .t{flex:1}
+.cartlist li .t b{display:block}
+.cartlist li .t span{font-size:14px;color:var(--mute)}
+.cartlist .x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:20px;cursor:pointer;flex:none}
+.empty{color:var(--mute);font-size:15px;padding:6px 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.total b{font-size:22px;color:var(--red)}
+select,input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+select,input[type=text]{min-height:50px}
+textarea{min-height:190px;resize:vertical;line-height:1.55}
+.sendrow{display:grid;gap:10px;margin-top:12px}
+.sendrow .btn.primary{font-size:18px;min-height:56px}
+.again{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--paper);border:2px dashed var(--sea);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.again p{flex:1 1 240px}
+.ordinfo{margin-top:14px}
+
+.scroll{overflow-x:auto}
+
+/* 손질 과정 */
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;counter-increment:s}
+.steps svg{width:100%;height:110px;display:block;margin-bottom:12px;background:var(--tray);border-radius:12px}
+.steps h3::before{content:counter(s) ". ";color:var(--red)}
+.steps p{color:var(--mute);font-size:15px;margin-top:4px}
+
+/* 교환 약속 */
+.promise{display:grid;gap:22px;align-items:center;background:var(--paper);border:2px solid var(--red);border-radius:18px;padding:clamp(20px,4vw,36px)}
+@media (min-width:720px){.promise{grid-template-columns:auto 1fr}}
+.stamp{width:150px;height:150px;justify-self:center;transform:rotate(-10deg)}
+.stamp svg{width:100%;height:100%}
+.promise h2{color:var(--red)}
+.promise ol{margin:12px 0 0;padding-left:22px}
+.promise li{margin:4px 0}
+
+/* 가게 이야기 / 후기 */
+.story{display:grid;gap:22px}
+@media (min-width:820px){.story{grid-template-columns:1fr 1fr}}
+.story p+p{margin-top:12px}
+.quote{background:var(--bg2);border-radius:16px;padding:20px;font-size:16px}
+.quote b{display:block;margin-bottom:6px}
+.reviews{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.review{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.review p{margin-bottom:8px}
+
+/* 자주 묻는 질문 */
+.faq{display:grid;gap:10px}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.faq summary{cursor:pointer;list-style:none;padding:16px 48px 16px 18px;font-weight:700;position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--sea)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 18px 16px;color:var(--mute)}
+
+/* 오시는 길 */
+.visit{display:grid;gap:18px}
+@media (min-width:820px){.visit{grid-template-columns:1fr 1fr;align-items:start}}
+.info{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.info dl{margin:0;display:grid;grid-template-columns:5.5em 1fr;gap:10px 14px}
+.info dt{color:var(--mute)}
+.info dd{margin:0;font-weight:600}
+.info .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.info .acts .btn{flex:1 1 140px}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.map svg{width:100%;display:block;aspect-ratio:16/10}
+.map p{padding:10px 16px}
+
+footer{background:var(--bg2);padding:32px 0 120px;font-size:14px;color:var(--mute)}
+footer b{color:var(--ink)}
+@media (min-width:760px){footer{padding-bottom:40px}}
+
+/* 아래 고정 주문 바 (휴대폰) */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--paper) 96%,transparent);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+.bar{transition:transform .25s,visibility 0s}
+.bar.away{transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+.bar .btn.primary{flex:1;font-size:17px}
+.bar .btn.line{flex:none;padding:10px 16px}
+.badge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#fff;color:#b42e1b;font-size:14px;font-weight:800}
+@media (min-width:760px){.bar{display:none}}
+
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:760px){.toast{bottom:28px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<!-- 그림 모음 (tools/art.js 로 생성). 화면에는 보이지 않고, 아래에서 불러 씁니다. -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+<linearGradient id="mk-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143a46"/><stop offset=".28" stop-color="#2a6573"/><stop offset=".43" stop-color="#5b979d"/><stop offset=".51" stop-color="#c3d4d2"/><stop offset=".62" stop-color="#eef2ef"/><stop offset="1" stop-color="#d9e1de"/></linearGradient>
+<linearGradient id="mk-iri" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b7d39b"/><stop offset=".5" stop-color="#97cbd6"/><stop offset="1" stop-color="#d3c592"/></linearGradient>
+<linearGradient id="mk-fin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#23505b"/><stop offset="1" stop-color="#5d8d95"/></linearGradient>
+<radialGradient id="eye-gold" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#f6e7ae"/><stop offset=".65" stop-color="#c9a659"/><stop offset="1" stop-color="#6a5428"/></radialGradient>
+<radialGradient id="head-shade" cx=".75" cy=".5" r=".75"><stop offset=".45" stop-color="#0b2a33" stop-opacity="0"/><stop offset="1" stop-color="#0b2a33" stop-opacity=".38"/></radialGradient>
+<linearGradient id="yt-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a315a"/><stop offset=".3" stop-color="#335789"/><stop offset=".44" stop-color="#6c8db4"/><stop offset=".5" stop-color="#d9e1e9"/><stop offset=".62" stop-color="#f4f6f8"/><stop offset="1" stop-color="#e1e6ec"/></linearGradient>
+<linearGradient id="yt-stripe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9c64e"/><stop offset=".6" stop-color="#e3ad2c"/><stop offset="1" stop-color="#d79a22"/></linearGradient>
+<linearGradient id="yt-tail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a5a86"/><stop offset="1" stop-color="#cfa83e"/></linearGradient>
+<linearGradient id="sf-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#584630"/><stop offset=".34" stop-color="#8a7754"/><stop offset=".5" stop-color="#cbc2aa"/><stop offset=".6" stop-color="#f0ece2"/><stop offset="1" stop-color="#e2dccd"/></linearGradient>
+<linearGradient id="sf-fin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8dfc6" stop-opacity=".95"/><stop offset="1" stop-color="#b9a77e" stop-opacity=".8"/></linearGradient>
+<radialGradient id="fl-body" cx=".45" cy=".45" r=".6"><stop offset="0" stop-color="#a98b64"/><stop offset=".7" stop-color="#86694a"/><stop offset="1" stop-color="#5f4a33"/></radialGradient>
+<radialGradient id="cb-shell" cx=".45" cy=".38" r=".65"><stop offset="0" stop-color="#ffa36b"/><stop offset=".55" stop-color="#e2602f"/><stop offset="1" stop-color="#a83817"/></radialGradient>
+<linearGradient id="cb-leg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08a55"/><stop offset="1" stop-color="#b8461f"/></linearGradient>
+<linearGradient id="gw-flesh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e1d13"/><stop offset=".45" stop-color="#8d3a24"/><stop offset="1" stop-color="#5f2617"/></linearGradient>
+<linearGradient id="cut-flesh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeb3a2"/><stop offset=".42" stop-color="#df8b77"/><stop offset=".5" stop-color="#a8402f"/><stop offset=".58" stop-color="#df8b77"/><stop offset="1" stop-color="#eeb3a2"/></linearGradient>
+<linearGradient id="fil-flesh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b9a8"/><stop offset=".55" stop-color="#dc8a75"/><stop offset=".72" stop-color="#a9432f"/><stop offset="1" stop-color="#e7a592"/></linearGradient>
+<radialGradient id="chunk-face" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#f3c3b4"/><stop offset=".8" stop-color="#e09a86"/><stop offset="1" stop-color="#c97a66"/></radialGradient>
+<linearGradient id="chunk-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4652"/><stop offset=".5" stop-color="#4f8b93"/><stop offset=".62" stop-color="#d6e0de"/><stop offset="1" stop-color="#eef2f0"/></linearGradient>
+<linearGradient id="g-blade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f8"/><stop offset=".6" stop-color="#c3cbd0"/><stop offset="1" stop-color="#8e989e"/></linearGradient>
+<linearGradient id="g-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5f34"/><stop offset="1" stop-color="#6a3e20"/></linearGradient>
+<linearGradient id="sty-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6ea"/></linearGradient>
+<linearGradient id="sty-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdd9de"/><stop offset="1" stop-color="#eef4f6"/></linearGradient>
+<linearGradient id="g-basin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9e2414"/><stop offset=".45" stop-color="#d9412a"/><stop offset="1" stop-color="#8f1f12"/></linearGradient>
+<linearGradient id="g-cardboard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4ad78"/><stop offset="1" stop-color="#bf955f"/></linearGradient>
+<pattern id="sty-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".7" fill="#cfd9de" opacity=".6"/><circle cx="4.5" cy="4.2" r=".6" fill="#d8e0e4" opacity=".5"/></pattern></defs>
+<symbol id="s-mackerel" viewBox="0 0 240 120">
+<ellipse cx="120" cy="104" rx="98" ry="6" fill="#000" opacity=".12"/>
+<path d="M200 60L234 31Q227 46 228 60Q227 74 234 89Z" fill="url(#mk-fin)"/>
+<path d="M88 35L96 18 104 21 114 33Z" fill="#284f5a"/><path d="M136 34L143 23 153 34Z" fill="#284f5a"/>
+<path d="M138 88L145 100 155 87Z" fill="#a5b8b8"/>
+<g fill="#284f5a"><path d="M160 36l4-6 3 7z"/><path d="M170 39l4-6 3 7z"/><path d="M180 42l4-6 3 7z"/><path d="M189 46l4-5 3 6z"/></g>
+<g fill="#a9bcbc"><path d="M162 85l4 6 3-7z"/><path d="M172 82l4 6 3-7z"/><path d="M182 79l4 6 3-7z"/><path d="M190 75l4 5 3-6z"/></g>
+<clipPath id="mk-clip"><path d="M12 62C26 42 64 31 116 31C156 31 186 42 204 56L206 60 204 64C186 78 156 91 116 91C64 91 26 82 12 62Z"/></clipPath>
+<path d="M12 62C26 42 64 31 116 31C156 31 186 42 204 56L206 60 204 64C186 78 156 91 116 91C64 91 26 82 12 62Z" fill="url(#mk-body)"/>
+<g clip-path="url(#mk-clip)">
+ <g stroke="#0d2b34" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".78"><path d="M58 35.7c3 4.1 -2.3 7.5 0.9 13.6"/><path d="M67 35c3.6 4.3 -3.1 7.8 1.6 14.2"/><path d="M71 38c3 3-2 6 1 8.5"/><path d="M76 34.4c4 4.5 -3 8.2 2.3 14.9"/><path d="M85 33.9c4.6 4.6 -3.3 8.5 1.9 15.5"/><path d="M89 36.9c3 3-2 6 1 9.3"/><path d="M94 33.5c5.5 4.8 -5 8.9 1.1 16.1"/><path d="M103 33.2c5.1 5 -3.2 9.2 0.2 16.8"/><path d="M107 36.2c3 3-2 6 1 10.1"/><path d="M112 33c5.1 5.2 -4.1 9.6 2.8 17.4"/><path d="M121 33c5.4 5.4 -5.5 9.9 1.5 17.9"/><path d="M125 36c3 3-2 6 1 10.8"/><path d="M130 33.1c5.8 5.2 -3.2 9.5 1.9 17.3"/><path d="M139 33.3c4.7 5 -2.4 9.2 2.7 16.6"/><path d="M143 36.3c3 3-2 6 1 10"/><path d="M148 33.6c4.1 4.8 -4.7 8.8 2.5 16"/><path d="M157 34c4 4.6 -5.4 8.4 0.9 15.4"/><path d="M161 37c3 3-2 6 1 9.2"/><path d="M166 34.5c4.3 4.4 -4.8 8.1 2.8 14.7"/><path d="M175 35.2c4.7 4.2 -3.1 7.7 2.6 14.1"/><path d="M179 38.2c3 3-2 6 1 8.4"/><path d="M184 35.9c3.2 4 -4.9 7.4 1.7 13.4"/><path d="M193 36.8c4.5 3.8 -4.3 7 0.6 12.8"/><path d="M197 39.8c3 3-2 6 1 7.7"/></g>
+ <path d="M30 57C80 51 150 52 204 59" stroke="url(#mk-iri)" stroke-width="7" opacity=".5" fill="none"/>
+ <g fill="#6f8487" opacity=".35"><circle cx="164.1" cy="66.9" r="1.2"/><circle cx="96.3" cy="76.6" r="1.7"/><circle cx="116.8" cy="68.6" r="1.2"/><circle cx="89" cy="71.8" r="1.2"/><circle cx="94.9" cy="74.5" r="1.4"/><circle cx="83" cy="80.5" r="1.3"/><circle cx="158.6" cy="76.2" r="1.4"/><circle cx="116.9" cy="74.1" r="1.5"/><circle cx="167.7" cy="72.3" r="1.5"/><circle cx="85.1" cy="75.4" r="1.2"/><circle cx="94.7" cy="72.3" r="1.6"/><circle cx="160.3" cy="67.8" r="1.6"/><circle cx="64.3" cy="72.5" r="1"/><circle cx="64.3" cy="81.9" r="1"/><circle cx="130.9" cy="68.3" r="1.3"/><circle cx="126.1" cy="68.2" r="1.7"/></g>
+ <ellipse cx="34" cy="60" rx="34" ry="32" fill="url(#head-shade)"/>
+ <path d="M34 47C74 36 140 35 198 52" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none"/>
+ <path d="M50 59C92 55 150 55 202 61" stroke="#eef5f3" stroke-opacity=".55" stroke-width="1" fill="none"/>
+</g>
+<path d="M46 44C55 54 55 70 46 82" stroke="#16353d" stroke-opacity=".55" stroke-width="2" fill="none"/>
+<path d="M50 47C57 56 57 68 50 78" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" fill="none"/>
+<path d="M56 63C68 57 82 58 92 62 82 67 68 69 56 66Z" fill="#4a6c72" opacity=".75"/>
+<circle cx="30" cy="55" r="7.5" fill="url(#eye-gold)"/><circle cx="30" cy="55" r="4.3" fill="#0b0b0b"/><circle cx="28" cy="53" r="1.6" fill="#fff"/>
+<path d="M12 62Q18 65 25 64" stroke="#28393d" stroke-width="1.4" fill="none"/>
+</symbol>
+<symbol id="s-yellowtail" viewBox="0 0 240 120">
+<ellipse cx="122" cy="104" rx="104" ry="6" fill="#000" opacity=".12"/>
+<path d="M206 60L237 27Q229 46 230 60Q229 74 237 93Z" fill="url(#yt-tail)"/>
+<path d="M92 33L100 22 172 34Z" fill="#253f6a"/><path d="M148 88L158 97 182 85Z" fill="#c8d0da"/>
+<clipPath id="yt-clip"><path d="M8 62C24 40 70 30 124 31C166 32 194 44 210 56L212 60 210 64C194 76 166 89 124 90C70 91 24 84 8 62Z"/></clipPath>
+<path d="M8 62C24 40 70 30 124 31C166 32 194 44 210 56L212 60 210 64C194 76 166 89 124 90C70 91 24 84 8 62Z" fill="url(#yt-body)"/>
+<g clip-path="url(#yt-clip)">
+ <path d="M18 58C70 53 150 53 210 60" stroke="#f1cb55" stroke-width="10" opacity=".22" fill="none"/>
+ <path d="M18 58C70 53 150 53 210 60" stroke="url(#yt-stripe)" stroke-width="4.5" fill="none"/>
+ <ellipse cx="30" cy="60" rx="32" ry="32" fill="url(#head-shade)"/>
+ <path d="M30 45C80 35 150 35 204 52" stroke="#fff" stroke-opacity=".3" stroke-width="2" fill="none"/>
+</g>
+<path d="M44 42C54 54 54 70 44 84" stroke="#15284a" stroke-opacity=".5" stroke-width="2" fill="none"/>
+<path d="M54 64C68 58 84 59 96 63 84 68 68 70 54 67Z" fill="#8296b3" opacity=".7"/>
+<circle cx="27" cy="54" r="7.8" fill="url(#eye-gold)"/><circle cx="27" cy="54" r="4.5" fill="#0b0b0b"/><circle cx="25" cy="52" r="1.6" fill="#fff"/>
+<path d="M8 62Q15 66 23 65" stroke="#25324a" stroke-width="1.4" fill="none"/>
+</symbol>
+<symbol id="s-sandfish" viewBox="0 0 240 120">
+<ellipse cx="112" cy="102" rx="90" ry="6" fill="#000" opacity=".12"/>
+<path d="M184 62L214 44Q206 62 214 82Z" fill="#7d6c4c"/>
+<path d="M68 41Q88 26 110 39Z" fill="#5f4f35"/><path d="M116 41L178 52 120 47Z" fill="#6c5b3d" opacity=".85"/>
+<path d="M118 84L176 72 122 80Z" fill="#cfc6ad"/>
+<clipPath id="sf-clip"><path d="M18 66C28 46 64 36 104 38C140 40 168 48 186 58L188 62 186 66C168 78 140 88 104 88C64 88 28 84 18 66Z"/></clipPath>
+<path d="M18 66C28 46 64 36 104 38C140 40 168 48 186 58L188 62 186 66C168 78 140 88 104 88C64 88 28 84 18 66Z" fill="url(#sf-body)"/>
+<g clip-path="url(#sf-clip)"><g fill="#3e301e" opacity=".5"><ellipse cx="165.6" cy="57.8" rx="3.1" ry="2.1"/><ellipse cx="148.1" cy="45.5" rx="1.2" ry="1.1"/><ellipse cx="50.8" cy="40" rx="2.6" ry="1.1"/><ellipse cx="145.2" cy="49.8" rx="2.7" ry="1.1"/><ellipse cx="165.3" cy="44.7" rx="2" ry="2.1"/><ellipse cx="56.8" cy="49.8" rx="1.2" ry="2.1"/><ellipse cx="130.4" cy="58.4" rx="1.2" ry="2.1"/><ellipse cx="66.7" cy="59.4" rx="2.4" ry="1.8"/><ellipse cx="77.8" cy="44.5" rx="1.7" ry="1.6"/><ellipse cx="47.4" cy="55.4" rx="2.7" ry="1.8"/><ellipse cx="110.7" cy="40.7" rx="1.4" ry="2.1"/><ellipse cx="58.6" cy="53.8" rx="3.2" ry="0.9"/><ellipse cx="165.4" cy="57.2" rx="3.4" ry="2.1"/><ellipse cx="148.6" cy="48.4" rx="1.7" ry="1.8"/><ellipse cx="165.3" cy="48" rx="1.7" ry="1.4"/><ellipse cx="166" cy="51.2" rx="2" ry="1.7"/><ellipse cx="144.4" cy="46.7" rx="2.8" ry="1.4"/><ellipse cx="68.2" cy="46.2" rx="3.4" ry="2.2"/><ellipse cx="129.8" cy="57.4" rx="3.2" ry="1.1"/><ellipse cx="131.6" cy="42.7" rx="2.3" ry="1.6"/><ellipse cx="149.5" cy="58.9" rx="2.3" ry="1.1"/><ellipse cx="103.4" cy="43.3" rx="2.7" ry="1.5"/><ellipse cx="119.7" cy="50.1" rx="2.9" ry="1.3"/><ellipse cx="146.6" cy="40.5" rx="1.9" ry="1.6"/><ellipse cx="68.8" cy="54.5" rx="1.8" ry="1.1"/><ellipse cx="133.7" cy="48.6" rx="1.4" ry="1.9"/><ellipse cx="156.8" cy="58.3" rx="3.2" ry="1.8"/><ellipse cx="176.2" cy="40.5" rx="2.9" ry="1.6"/><ellipse cx="142.8" cy="58" rx="1.3" ry="1"/><ellipse cx="51.4" cy="42.2" rx="1.4" ry="0.8"/><ellipse cx="125.9" cy="58.9" rx="1.6" ry="1"/><ellipse cx="68.7" cy="53.5" rx="1.7" ry="1.4"/><ellipse cx="181.1" cy="48.5" rx="2.7" ry="1.9"/><ellipse cx="96.4" cy="48.3" rx="1.3" ry="1.1"/></g>
+ <ellipse cx="36" cy="64" rx="30" ry="28" fill="url(#head-shade)"/>
+ <path d="M36 50C80 40 140 42 184 56" stroke="#fff" stroke-opacity=".25" stroke-width="1.6" fill="none"/></g>
+<path d="M58 70C78 56 106 56 120 66 106 84 78 88 58 74Z" fill="url(#sf-fin)"/>
+<g stroke="#9d8a62" stroke-width=".8" opacity=".7"><path d="M58 70L109.2 56.4"/><path d="M58 70L113 59.6"/><path d="M58 70L115.8 63.1"/><path d="M58 70L117.5 66.6"/><path d="M58 70L118 70.3"/><path d="M58 70L117.3 73.9"/><path d="M58 70L115.5 77.4"/><path d="M58 70L112.5 80.8"/><path d="M58 70L108.5 84"/></g>
+<path d="M50 48C58 58 58 74 50 84" stroke="#3b2f1e" stroke-opacity=".45" stroke-width="1.8" fill="none"/>
+<circle cx="34" cy="58" r="8.6" fill="url(#eye-gold)"/><circle cx="34" cy="58" r="5" fill="#0b0b0b"/><circle cx="32" cy="56" r="1.8" fill="#fff"/>
+<path d="M18 66Q21 59 30 56" stroke="#3a2f22" stroke-width="1.6" fill="none"/>
+</symbol>
+<symbol id="s-flounder" viewBox="0 0 240 120">
+<ellipse cx="124" cy="104" rx="100" ry="7" fill="#000" opacity=".13"/>
+<path d="M188 60L224 38Q232 60 224 82Z" fill="#7a6045"/>
+<path d="M188 60L224 38Q232 60 224 82Z" fill="none" stroke="#5b462f" stroke-width="10" stroke-dasharray="1 3" opacity=".5"/>
+<path d="M20 60C28 24 90 12 142 20C178 26 198 42 202 60 198 78 178 94 142 100 90 108 28 96 20 60Z" fill="#8c7051"/>
+<path d="M26 60C33 30 90 19 141 26C173 31 191 45 195 60 191 75 173 89 141 94 90 101 33 90 26 60Z" fill="none" stroke="#5f4a32" stroke-width="12" stroke-dasharray="1.1 3.2" opacity=".55"/>
+<clipPath id="fl-clip"><path d="M36 60C44 34 92 26 138 31C168 35 186 47 188 60 186 73 168 85 138 89 92 94 44 86 36 60Z"/></clipPath>
+<path d="M36 60C44 34 92 26 138 31C168 35 186 47 188 60 186 73 168 85 138 89 92 94 44 86 36 60Z" fill="url(#fl-body)"/>
+<g clip-path="url(#fl-clip)"><ellipse cx="174.8" cy="44.7" rx="5.7" ry="2.8" fill="#cdb48d" opacity="0.55"/><ellipse cx="78.5" cy="64.5" rx="2.7" ry="1.7" fill="#4c3926" opacity="0.4"/><ellipse cx="133.5" cy="62.5" rx="3.9" ry="4" fill="#4c3926" opacity="0.4"/><ellipse cx="104.1" cy="51.8" rx="2" ry="1.5" fill="#4c3926" opacity="0.4"/><ellipse cx="63.5" cy="48.3" rx="5.7" ry="3.4" fill="#4c3926" opacity="0.4"/><ellipse cx="107" cy="75.6" rx="5.8" ry="3.5" fill="#cdb48d" opacity="0.55"/><ellipse cx="124.1" cy="53.3" rx="3.6" ry="2.7" fill="#cdb48d" opacity="0.55"/><ellipse cx="123.5" cy="69.8" rx="4.7" ry="3.1" fill="#cdb48d" opacity="0.55"/><ellipse cx="163.4" cy="75.2" rx="6" ry="2.6" fill="#cdb48d" opacity="0.55"/><ellipse cx="172.6" cy="80.9" rx="3.4" ry="1.7" fill="#cdb48d" opacity="0.55"/><ellipse cx="163.2" cy="69.2" rx="5" ry="3.9" fill="#4c3926" opacity="0.4"/><ellipse cx="78.1" cy="48.5" rx="5.2" ry="1.8" fill="#cdb48d" opacity="0.55"/><ellipse cx="152.8" cy="65.9" rx="4.8" ry="2.8" fill="#cdb48d" opacity="0.55"/><ellipse cx="161.9" cy="62.8" rx="5.5" ry="2.2" fill="#4c3926" opacity="0.4"/><ellipse cx="106.7" cy="55.4" rx="2.8" ry="3" fill="#cdb48d" opacity="0.55"/><ellipse cx="165.3" cy="74.2" rx="3.4" ry="3.2" fill="#4c3926" opacity="0.4"/><ellipse cx="66.6" cy="51.5" rx="5.7" ry="1.5" fill="#cdb48d" opacity="0.55"/><ellipse cx="102.1" cy="38.9" rx="4.8" ry="3.7" fill="#4c3926" opacity="0.4"/><ellipse cx="78.7" cy="79.7" rx="4.8" ry="1.9" fill="#4c3926" opacity="0.4"/><ellipse cx="130.9" cy="38.7" rx="5.2" ry="3" fill="#4c3926" opacity="0.4"/><ellipse cx="68.1" cy="52.6" rx="4.9" ry="3.9" fill="#cdb48d" opacity="0.55"/><ellipse cx="126.1" cy="72.2" rx="4.8" ry="3.3" fill="#cdb48d" opacity="0.55"/><ellipse cx="64.6" cy="40" rx="4.5" ry="2.1" fill="#cdb48d" opacity="0.55"/><ellipse cx="83.6" cy="47.8" rx="4.5" ry="3.1" fill="#cdb48d" opacity="0.55"/><ellipse cx="82.2" cy="77.8" rx="2.2" ry="3.2" fill="#cdb48d" opacity="0.55"/><ellipse cx="151.8" cy="67" rx="5.2" ry="1.8" fill="#4c3926" opacity="0.4"/>
+ <path d="M64 58C72 46 86 44 98 52C122 60 160 60 188 60" stroke="#efe0c2" stroke-opacity=".55" stroke-width="1.2" fill="none"/>
+ <path d="M50 44C90 32 150 32 184 50" stroke="#fff" stroke-opacity=".18" stroke-width="2.4" fill="none"/></g>
+<path d="M70 38C78 50 78 70 68 84" stroke="#3e2f20" stroke-opacity=".45" stroke-width="2" fill="none"/>
+<circle cx="52" cy="48" r="5.4" fill="url(#eye-gold)"/><circle cx="52" cy="48" r="3" fill="#0b0b0b"/><circle cx="51" cy="47" r="1.1" fill="#fff"/>
+<circle cx="60" cy="40" r="5.2" fill="url(#eye-gold)"/><circle cx="60" cy="40" r="2.9" fill="#0b0b0b"/><circle cx="59" cy="39" r="1.1" fill="#fff"/>
+<path d="M37 55Q33 60 37 65" stroke="#3a2c1e" stroke-width="1.6" fill="none"/>
+</symbol>
+<symbol id="s-crab" viewBox="0 0 240 120">
+<ellipse cx="120" cy="108" rx="96" ry="6" fill="#000" opacity=".12"/>
+<path d="M100 54L74 36 40 30 16 38" stroke="#8a2c10" stroke-width="9.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 54L74 36 40 30 16 38" stroke="url(#cb-leg)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 54L74 36 40 30 16 38" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M140 54L166 36 200 30 224 38" stroke="#8a2c10" stroke-width="9.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 54L166 36 200 30 224 38" stroke="url(#cb-leg)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 54L166 36 200 30 224 38" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M98 62L68 54 32 56 10 68" stroke="#8a2c10" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 62L68 54 32 56 10 68" stroke="url(#cb-leg)" stroke-width="7.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 62L68 54 32 56 10 68" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M142 62L172 54 208 56 230 68" stroke="#8a2c10" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M142 62L172 54 208 56 230 68" stroke="url(#cb-leg)" stroke-width="7.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M142 62L172 54 208 56 230 68" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M100 70L70 74 38 86 20 104" stroke="#8a2c10" stroke-width="9.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 70L70 74 38 86 20 104" stroke="url(#cb-leg)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 70L70 74 38 86 20 104" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M140 70L170 74 202 86 220 104" stroke="#8a2c10" stroke-width="9.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 70L170 74 202 86 220 104" stroke="url(#cb-leg)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 70L170 74 202 86 220 104" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M104 78L82 92 62 108" stroke="#8a2c10" stroke-width="8.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 78L82 92 62 108" stroke="url(#cb-leg)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 78L82 92 62 108" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M136 78L158 92 178 108" stroke="#8a2c10" stroke-width="8.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 78L158 92 178 108" stroke="url(#cb-leg)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 78L158 92 178 108" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><g><path d="M108 44L94 28 100 14" stroke="#8a2c10" stroke-width="8.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 44L94 28 100 14" stroke="url(#cb-leg)" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 44L94 28 100 14" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M96 16C92 6 104 2 108 10 106 14 102 16 96 16Z" fill="url(#cb-leg)" stroke="#8a2c10" stroke-width="1.2"/></g><g transform="matrix(-1 0 0 1 240 0)"><path d="M108 44L94 28 100 14" stroke="#8a2c10" stroke-width="8.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 44L94 28 100 14" stroke="url(#cb-leg)" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 44L94 28 100 14" stroke="#ffc39c" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 -1.2)"/><path d="M96 16C92 6 104 2 108 10 106 14 102 16 96 16Z" fill="url(#cb-leg)" stroke="#8a2c10" stroke-width="1.2"/></g>
+<path d="M86 60C86 40 102 30 120 30 138 30 154 40 154 60 154 78 140 88 120 88 100 88 86 78 86 60Z" fill="url(#cb-shell)" stroke="#8a2c10" stroke-width="1.4"/>
+<circle cx="138.6" cy="51.8" r="1.8" fill="#9c3214" opacity=".6"/><circle cx="137.8" cy="44.1" r="1.7" fill="#ffc29a" opacity=".6"/><circle cx="128.2" cy="51.9" r="1.7" fill="#9c3214" opacity=".6"/><circle cx="140.6" cy="76.6" r="1.9" fill="#9c3214" opacity=".6"/><circle cx="133.6" cy="65.7" r="1.9" fill="#ffc29a" opacity=".6"/><circle cx="135.2" cy="56.6" r="1" fill="#9c3214" opacity=".6"/><circle cx="98" cy="63.4" r="1" fill="#9c3214" opacity=".6"/><circle cx="105.8" cy="61.4" r="0.9" fill="#9c3214" opacity=".6"/><circle cx="139.8" cy="70.6" r="1.4" fill="#ffc29a" opacity=".6"/><circle cx="117.1" cy="43" r="1.6" fill="#9c3214" opacity=".6"/><circle cx="97.7" cy="44.6" r="1.7" fill="#ffc29a" opacity=".6"/><circle cx="114.4" cy="41.9" r="1.8" fill="#9c3214" opacity=".6"/><circle cx="143.4" cy="68.2" r="1.6" fill="#9c3214" opacity=".6"/><circle cx="102.1" cy="55.9" r="1.4" fill="#9c3214" opacity=".6"/><circle cx="127.7" cy="62.7" r="1.2" fill="#9c3214" opacity=".6"/><circle cx="127.4" cy="78.3" r="1" fill="#9c3214" opacity=".6"/><circle cx="147.4" cy="60.2" r="1.8" fill="#9c3214" opacity=".6"/><circle cx="121.9" cy="46.5" r="1.3" fill="#ffc29a" opacity=".6"/><circle cx="120.9" cy="57.5" r="2" fill="#9c3214" opacity=".6"/><circle cx="107.8" cy="47.7" r="0.8" fill="#9c3214" opacity=".6"/><circle cx="120.9" cy="39.2" r="1.1" fill="#ffc29a" opacity=".6"/><circle cx="126.6" cy="47.5" r="1.4" fill="#9c3214" opacity=".6"/><circle cx="119.4" cy="82.5" r="1.8" fill="#ffc29a" opacity=".6"/><circle cx="92.1" cy="60.2" r="1.8" fill="#ffc29a" opacity=".6"/><circle cx="122" cy="36.4" r="1.6" fill="#9c3214" opacity=".6"/><circle cx="116" cy="46.7" r="1.8" fill="#9c3214" opacity=".6"/><circle cx="133.7" cy="43.9" r="1.8" fill="#9c3214" opacity=".6"/><circle cx="127.7" cy="39" r="0.9" fill="#9c3214" opacity=".6"/><circle cx="121.5" cy="63.5" r="1.5" fill="#ffc29a" opacity=".6"/><circle cx="100.7" cy="44.1" r="1.8" fill="#ffc29a" opacity=".6"/><circle cx="125.9" cy="77.4" r="1.4" fill="#9c3214" opacity=".6"/><circle cx="94.7" cy="55.1" r="1.4" fill="#9c3214" opacity=".6"/><circle cx="105.2" cy="60" r="1.6" fill="#ffc29a" opacity=".6"/><circle cx="115.6" cy="71.6" r="1.5" fill="#ffc29a" opacity=".6"/><circle cx="140.9" cy="53.2" r="1.2" fill="#ffc29a" opacity=".6"/><circle cx="98.6" cy="51.5" r="1.5" fill="#9c3214" opacity=".6"/><circle cx="122.6" cy="68" r="1.2" fill="#ffc29a" opacity=".6"/><circle cx="137" cy="46.3" r="1.3" fill="#9c3214" opacity=".6"/><circle cx="111.5" cy="65.1" r="1" fill="#9c3214" opacity=".6"/><circle cx="101.8" cy="62.2" r="0.9" fill="#ffc29a" opacity=".6"/>
+<path d="M98 46C108 38 132 38 142 46" stroke="#ffd2b3" stroke-width="1.6" fill="none" opacity=".7"/>
+<path d="M104 66C112 70 128 70 136 66" stroke="#9c3214" stroke-width="1.4" fill="none" opacity=".6"/>
+<circle cx="113" cy="31" r="2.6" fill="#1a1a1a"/><circle cx="127" cy="31" r="2.6" fill="#1a1a1a"/>
+</symbol>
+<symbol id="s-gwamegi" viewBox="0 0 240 120">
+<rect x="12" y="16" width="218" height="98" rx="18" fill="#000" opacity=".12"/>
+<rect x="8" y="10" width="220" height="98" rx="18" fill="#fbfbf7" stroke="#d6dde1"/>
+<rect x="15" y="17" width="206" height="84" rx="13" fill="none" stroke="#8fb0c8" stroke-width="2"/>
+<path d="M24 34C34 26 50 30 56 40 64 52 52 64 60 76 66 88 48 96 36 90 22 82 30 70 24 60 18 50 16 40 24 34Z" fill="#1d4a2b"/>
+<path d="M28 40C36 34 48 38 50 46M30 62C38 58 46 64 44 72" stroke="#3b7a47" stroke-width="2" fill="none"/>
+<path d="M150 30L214 52" stroke="#3d8a2c" stroke-width="3" stroke-linecap="round"/><path d="M153 32L216 55" stroke="#4f9a3a" stroke-width="3" stroke-linecap="round"/><path d="M156 34L218 58" stroke="#3d8a2c" stroke-width="3" stroke-linecap="round"/><path d="M159 36L220 61" stroke="#4f9a3a" stroke-width="3" stroke-linecap="round"/><path d="M162 38L222 64" stroke="#3d8a2c" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(64 40) rotate(5)">
+<path d="M0 0C25 -17 75 -16 100 -3 72 10 28.000000000000004 11 0 0Z" fill="url(#gw-flesh)"/>
+<path d="M2 1C28.000000000000004 11 72 10 98 -2" stroke="#d3dadd" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M3 2C28.000000000000004 12.5 72 11.5 97 -1" stroke="#5b6f78" stroke-width="1" fill="none" opacity=".6"/>
+<path d="M12 -6C40 -14 70 -13 90 -6" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" fill="none"/></g><g transform="translate(62 56) rotate(3)">
+<path d="M0 0C26 -17 78 -16 104 -3 74.88 10 29.120000000000005 11 0 0Z" fill="url(#gw-flesh)"/>
+<path d="M2 1C29.120000000000005 11 74.88 10 102 -2" stroke="#d3dadd" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M3 2C29.120000000000005 12.5 74.88 11.5 101 -1" stroke="#5b6f78" stroke-width="1" fill="none" opacity=".6"/>
+<path d="M12.48 -6C41.6 -14 72.8 -13 93.60000000000001 -6" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" fill="none"/></g><g transform="translate(64 72) rotate(1)">
+<path d="M0 0C25 -17 75 -16 100 -3 72 10 28.000000000000004 11 0 0Z" fill="url(#gw-flesh)"/>
+<path d="M2 1C28.000000000000004 11 72 10 98 -2" stroke="#d3dadd" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M3 2C28.000000000000004 12.5 72 11.5 97 -1" stroke="#5b6f78" stroke-width="1" fill="none" opacity=".6"/>
+<path d="M12 -6C40 -14 70 -13 90 -6" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" fill="none"/></g><g transform="translate(68 88) rotate(-1)">
+<path d="M0 0C23.5 -17 70.5 -16 94 -3 67.67999999999999 10 26.320000000000004 11 0 0Z" fill="url(#gw-flesh)"/>
+<path d="M2 1C26.320000000000004 11 67.67999999999999 10 92 -2" stroke="#d3dadd" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M3 2C26.320000000000004 12.5 67.67999999999999 11.5 91 -1" stroke="#5b6f78" stroke-width="1" fill="none" opacity=".6"/>
+<path d="M11.28 -6C37.6 -14 65.8 -13 84.60000000000001 -6" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" fill="none"/></g>
+<circle cx="200" cy="34" r="15" fill="#fff" stroke="#d6dde1"/><circle cx="200" cy="34" r="11" fill="#c0331f"/><circle cx="196" cy="31" r="3" fill="#e1563e" opacity=".7"/>
+<ellipse cx="176" cy="78" rx="6" ry="4.6" fill="#f4ecd2" stroke="#ddcfa6" stroke-width="1"/><ellipse cx="176" cy="78" rx="2.2" ry="1.6" fill="#e7dbb6"/><ellipse cx="188" cy="86" rx="6" ry="4.6" fill="#f4ecd2" stroke="#ddcfa6" stroke-width="1"/><ellipse cx="188" cy="86" rx="2.2" ry="1.6" fill="#e7dbb6"/><ellipse cx="170" cy="92" rx="6" ry="4.6" fill="#f4ecd2" stroke="#ddcfa6" stroke-width="1"/><ellipse cx="170" cy="92" rx="2.2" ry="1.6" fill="#e7dbb6"/><ellipse cx="196" cy="74" rx="6" ry="4.6" fill="#f4ecd2" stroke="#ddcfa6" stroke-width="1"/><ellipse cx="196" cy="74" rx="2.2" ry="1.6" fill="#e7dbb6"/><circle cx="204" cy="88" r="5" fill="#e3efcc" stroke="#3f8a2f" stroke-width="2.6"/><circle cx="203" cy="88" r="1" fill="#f3f0c8"/><circle cx="192" cy="98" r="5" fill="#e3efcc" stroke="#3f8a2f" stroke-width="2.6"/><circle cx="191" cy="98" r="1" fill="#f3f0c8"/><circle cx="208" cy="100" r="5" fill="#e3efcc" stroke="#c8321f" stroke-width="2.6"/><circle cx="207" cy="100" r="1" fill="#f3f0c8"/>
+</symbol>
+<symbol id="s-cut-butterfly" viewBox="0 0 240 120">
+<ellipse cx="120" cy="108" rx="100" ry="6" fill="#000" opacity=".12"/>
+<path d="M10 60C28 18 90 10 150 16 182 20 200 32 210 46L236 30Q228 60 236 90L210 74C200 88 182 100 150 104 90 110 28 102 10 60Z" fill="#285c68"/>
+<path d="M18 60C34 26 92 18 150 23 178 27 196 38 204 50V70C196 82 178 93 150 97 92 102 34 94 18 60Z" fill="#eef1ee"/>
+<path d="M24 60C38 31 94 25 150 29 175 32 191 42 198 53V67C191 78 175 88 150 91 94 95 38 89 24 60Z" fill="url(#cut-flesh)"/>
+<g stroke="#f7d3c7" stroke-width="1" fill="none" opacity=".55"><path d="M40 30Q49 45 40 58M40 62Q49 75 40 90" /><path d="M52 30Q61 45 52 58M52 62Q61 75 52 90" /><path d="M64 30Q73 45 64 58M64 62Q73 75 64 90" /><path d="M76 30Q85 45 76 58M76 62Q85 75 76 90" /><path d="M88 30Q97 45 88 58M88 62Q97 75 88 90" /><path d="M100 30Q109 45 100 58M100 62Q109 75 100 90" /><path d="M112 30Q121 45 112 58M112 62Q121 75 112 90" /><path d="M124 30Q133 45 124 58M124 62Q133 75 124 90" /><path d="M136 30Q145 45 136 58M136 62Q145 75 136 90" /><path d="M148 30Q157 45 148 58M148 62Q157 75 148 90" /><path d="M160 30Q169 45 160 58M160 62Q169 75 160 90" /><path d="M172 30Q181 45 172 58M172 62Q181 75 172 90" /><path d="M184 30Q193 45 184 58M184 62Q193 75 184 90" /></g>
+<path d="M26 60H200" stroke="#f6dcd2" stroke-width="2" opacity=".8"/>
+<path d="M36 44C80 36 140 34 190 46" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none"/>
+</symbol><symbol id="s-cut-chunk" viewBox="0 0 240 120">
+<ellipse cx="120" cy="104" rx="104" ry="6" fill="#000" opacity=".12"/>
+<g transform="translate(14 0)">
+<path d="M0 40Q26 24 52 40V86Q26 96 0 86Z" fill="url(#chunk-skin)"/>
+<path d="M4 34Q28 22 54 34" stroke="#0f2f38" stroke-width="2" fill="none" opacity=".5"/>
+<ellipse cx="52" cy="63" rx="12" ry="25" fill="url(#chunk-face)" stroke="#d9dfdd" stroke-width="2"/>
+<ellipse cx="52" cy="48" rx="5" ry="6" fill="#9e3a2a"/>
+<circle cx="52" cy="64" r="2.6" fill="#f5f2ec"/>
+<path d="M46 70Q52 78 58 70" stroke="#c97a66" fill="none"/></g><g transform="translate(86 0)">
+<path d="M0 40Q28 24 56 40V86Q28 96 0 86Z" fill="url(#chunk-skin)"/>
+<path d="M4 34Q30 22 58 34" stroke="#0f2f38" stroke-width="2" fill="none" opacity=".5"/>
+<ellipse cx="56" cy="63" rx="12" ry="25" fill="url(#chunk-face)" stroke="#d9dfdd" stroke-width="2"/>
+<ellipse cx="56" cy="48" rx="5" ry="6" fill="#9e3a2a"/>
+<circle cx="56" cy="64" r="2.6" fill="#f5f2ec"/>
+<path d="M50 70Q56 78 62 70" stroke="#c97a66" fill="none"/></g><g transform="translate(162 0)">
+<path d="M0 40Q25 24 50 40V86Q25 96 0 86Z" fill="url(#chunk-skin)"/>
+<path d="M4 34Q27 22 52 34" stroke="#0f2f38" stroke-width="2" fill="none" opacity=".5"/>
+<ellipse cx="50" cy="63" rx="12" ry="25" fill="url(#chunk-face)" stroke="#d9dfdd" stroke-width="2"/>
+<ellipse cx="50" cy="48" rx="5" ry="6" fill="#9e3a2a"/>
+<circle cx="50" cy="64" r="2.6" fill="#f5f2ec"/>
+<path d="M44 70Q50 78 56 70" stroke="#c97a66" fill="none"/></g></symbol><symbol id="s-cut-fillet" viewBox="0 0 240 120">
+<ellipse cx="120" cy="106" rx="100" ry="6" fill="#000" opacity=".12"/><g transform="translate(0 42)">
+<path d="M14 0C50 -18 150 -20 214 -4 158 12 60 14 14 0Z" fill="url(#fil-flesh)"/>
+<path d="M14 0C60 14 158 12 214 -4" stroke="#cdd6d6" stroke-width="3" fill="none"/>
+<path d="M14 0C60 15 158 13 214 -3" stroke="#2c5e6a" stroke-width="1.4" fill="none" opacity=".6"/>
+<g stroke="#f8d6ca" stroke-width=".9" fill="none" opacity=".55"><path d="M60 -12Q68 -4 60 6M90 -15Q98 -5 90 8M120 -15Q128 -5 120 8M150 -14Q158 -5 150 6M180 -9Q186 -3 180 3"/></g>
+<path d="M40 -6C90 -16 150 -16 196 -7" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" fill="none"/></g><g transform="translate(0 82)">
+<path d="M14 0C50 -18 150 -20 214 -4 158 12 60 14 14 0Z" fill="url(#fil-flesh)"/>
+<path d="M14 0C60 14 158 12 214 -4" stroke="#cdd6d6" stroke-width="3" fill="none"/>
+<path d="M14 0C60 15 158 13 214 -3" stroke="#2c5e6a" stroke-width="1.4" fill="none" opacity=".6"/>
+<g stroke="#f8d6ca" stroke-width=".9" fill="none" opacity=".55"><path d="M60 -12Q68 -4 60 6M90 -15Q98 -5 90 8M120 -15Q128 -5 120 8M150 -14Q158 -5 150 6M180 -9Q186 -3 180 3"/></g>
+<path d="M40 -6C90 -16 150 -16 196 -7" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" fill="none"/></g></symbol><symbol id="s-cut-whole" viewBox="0 0 240 120"><use href="#s-mackerel" width="240" height="120"/>
+<path d="M58 80C88 88 132 88 162 80" stroke="#b42e1b" stroke-width="2.4" stroke-dasharray="6 4" fill="none"/></symbol><symbol id="s-knife" viewBox="0 0 200 40">
+<path d="M4 26C40 12 90 6 128 8V30H10Z" fill="url(#g-blade)" stroke="#7d878d" stroke-width="1"/>
+<path d="M10 29H128" stroke="#fff" stroke-width="1.4" opacity=".8"/>
+<rect x="126" y="7" width="10" height="24" rx="2" fill="#a3acb2"/>
+<rect x="134" y="9" width="62" height="20" rx="8" fill="url(#g-wood)"/>
+<g fill="#d9c7a8"><circle cx="148" cy="19" r="2.2"/><circle cx="164" cy="19" r="2.2"/><circle cx="180" cy="19" r="2.2"/></g></symbol><symbol id="s-tray" viewBox="0 0 240 120">
+<ellipse cx="120" cy="106" rx="104" ry="7" fill="#000" opacity=".12"/>
+<path d="M18 36H222L210 98H30Z" fill="#f7f9fa" stroke="#cfd9de" stroke-width="2"/>
+<path d="M28 44H212L203 90H37Z" fill="#e6eef1"/>
+<g transform="translate(28 22) scale(.78)"><use href="#s-cut-chunk" width="240" height="120"/></g>
+<path d="M30 46L90 92M80 44L140 92M140 44L196 88" stroke="#fff" stroke-width="3" opacity=".55"/>
+<g transform="rotate(-6 176 34)"><rect x="140" y="18" width="74" height="34" rx="4" fill="#fff" stroke="#b42e1b" stroke-width="2"/>
+<text x="177" y="33" text-anchor="middle" font-size="11" font-weight="800" fill="#b42e1b">김○○ 님</text>
+<text x="177" y="46" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4a3a2a">고등어 2마리</text></g></symbol>
+
+<symbol id="i-sms" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.6 3.5 9 3l1.6 4.2-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2L21 15l-.5 2.4A3 3 0 0 1 17.6 20 15 15 0 0 1 4 6.4a3 3 0 0 1 2.6-2.9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-talk" viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 6L6.3 20.6l4-2.6c.6.1 1.1.1 1.7.1 5 0 9-3.2 9-7.1S17 4 12 4Z" fill="currentColor"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="동해마켓 맨 위로"><span class="dot" aria-hidden="true">동</span>동해마켓</a>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>메뉴</span></button>
+    <nav class="nav" id="nav" aria-label="바로가기">
+      <a href="#today">오늘 생선</a>
+      <a href="#mackerel">손질 고등어</a>
+      <a href="#order">문자 주문</a>
+      <a href="#promise">교환 약속</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="#visit">오시는 길</a>
+    </nav>
+  </div>
+</header>
+
+<div class="stale" id="stale" role="status" hidden><div class="wrap" id="staleText"></div></div>
+
+<main id="top">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="scene" aria-hidden="true">
+        <svg viewBox="0 0 520 400">
+<circle class="sc-bg" cx="270" cy="196" r="180"/>
+<ellipse cx="272" cy="360" rx="226" ry="18" fill="#000" opacity=".14"/>
+<g>
+ <path d="M14 248L26 176H150L162 248Z" fill="url(#g-basin)"/>
+ <ellipse cx="88" cy="176" rx="62" ry="13" fill="#b52c19"/><ellipse cx="88" cy="177" rx="53" ry="9" fill="#5f9fb8"/>
+ <path d="M50 175q12-5 22 0M96 178q10-4 18 0" stroke="#d6eef6" stroke-width="2" fill="none" opacity=".8"/>
+ <path d="M112 172l16-11-2 13 2 11z" fill="#2a5661"/>
+ <path d="M30 196H148M32 216H146" stroke="#8f1f12" stroke-width="2" opacity=".5"/>
+</g>
+<polygon points="92,166 448,166 472,218 68,218" fill="url(#sty-in)"/>
+<polygon points="92,166 448,166 452,172 88,172" fill="#ffffff"/>
+<path d="M238.1 193.4l5.8 -2.3 2.9 4.1 -5.2 2.9Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M192.5 187.5l6 -2.4 3 4.2 -5.4 3Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M250 183.6l9.9 -3.9 4.9 6.9 -8.9 4.9Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M361.4 205.8l8.9 -3.6 4.5 6.3 -8 4.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M336.9 180.6l10 -4 5 7 -9 5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M409.6 198l12.7 -5.1 6.4 8.9 -11.5 6.4Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M446.2 177.4l5.8 -2.3 2.9 4.1 -5.2 2.9Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M397.4 210.1l10.8 -4.3 5.4 7.6 -9.7 5.4Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M180.2 196.3l11.2 -4.5 5.6 7.8 -10.1 5.6Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M381.8 202l9.7 -3.9 4.8 6.8 -8.7 4.8Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M203.9 177.1l10.9 -4.4 5.4 7.6 -9.8 5.4Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M312.2 202.3l10.5 -4.2 5.2 7.3 -9.4 5.2Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M344.6 213.3l11.8 -4.7 5.9 8.2 -10.6 5.9Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M295.6 184.3l10 -4 5 7 -9 5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M250.7 176.9l11.9 -4.8 6 8.3 -10.7 6Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M439.7 187.7l11 -4.4 5.5 7.7 -9.9 5.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M297 199.6l6.6 -2.6 3.3 4.6 -5.9 3.3Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M253.2 192.4l5.4 -2.2 2.7 3.8 -4.8 2.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M370.9 207.9l5.7 -2.3 2.8 4 -5.1 2.8Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M312.3 192l7.5 -3 3.8 5.3 -6.8 3.8Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M121.8 190l8.5 -3.4 4.2 5.9 -7.6 4.2Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M273.4 196.7l8.5 -3.4 4.2 5.9 -7.6 4.2Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M412 211.9l8.7 -3.5 4.3 6.1 -7.8 4.3Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M441.3 200.6l8.2 -3.3 4.1 5.8 -7.4 4.1Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M114.5 186.9l5.2 -2.1 2.6 3.7 -4.7 2.6Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M135.3 185.1l10.3 -4.1 5.2 7.2 -9.3 5.2Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M191.8 181.4l11.1 -4.4 5.5 7.8 -10 5.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M315.8 204.7l5.1 -2 2.6 3.6 -4.6 2.6Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M416.8 205.2l12.6 -5.1 6.3 8.8 -11.4 6.3Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M159.8 177.5l12.9 -5.1 6.4 9 -11.6 6.4Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M193.3 195.9l11.7 -4.7 5.8 8.2 -10.5 5.8Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M374.3 176.4l5.9 -2.4 3 4.1 -5.3 3Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M359.8 179.3l7.3 -2.9 3.7 5.1 -6.6 3.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M367.1 201.7l10.1 -4 5 7 -9 5Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M423.5 213.9l9.9 -4 5 7 -9 5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M152.4 209.8l6.3 -2.5 3.1 4.4 -5.6 3.1Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M341.3 192l8.7 -3.5 4.4 6.1 -7.8 4.4Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M253.6 197l10.3 -4.1 5.1 7.2 -9.3 5.1Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M156.3 183l11.7 -4.7 5.9 8.2 -10.5 5.9Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M446.5 196.6l6 -2.4 3 4.2 -5.4 3Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M274.8 176.5l9.3 -3.7 4.7 6.5 -8.4 4.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M249 184l5.5 -2.2 2.8 3.9 -5 2.8Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M249.4 180.9l11.7 -4.7 5.8 8.2 -10.5 5.8Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M417.3 203.4l12.1 -4.8 6.1 8.5 -10.9 6.1Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M336.1 208l7.2 -2.9 3.6 5 -6.5 3.6Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M260 176l6 -2.4 3 4.2 -5.4 3Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M116.6 195.6l6 -2.4 3 4.2 -5.4 3Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M223.2 200.9l7 -2.8 3.5 4.9 -6.3 3.5Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M348 204.5l10.4 -4.2 5.2 7.3 -9.4 5.2Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M159.4 186.6l9.4 -3.7 4.7 6.6 -8.4 4.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M304.4 191.5l9.4 -3.8 4.7 6.6 -8.5 4.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M396.2 191.5l7.9 -3.1 3.9 5.5 -7.1 3.9Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M356.3 211.6l6.9 -2.8 3.5 4.8 -6.2 3.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M421.1 203.1l9.5 -3.8 4.8 6.7 -8.6 4.8Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M410.8 182.9l8.8 -3.5 4.4 6.2 -8 4.4Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M367.2 204.4l10.5 -4.2 5.3 7.4 -9.5 5.3Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M98 187.3l11.1 -4.4 5.5 7.8 -10 5.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M107.9 197l12.4 -5 6.2 8.7 -11.2 6.2Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M431.3 201.3l9.4 -3.8 4.7 6.6 -8.4 4.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M418.2 210.9l5.4 -2.2 2.7 3.8 -4.9 2.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M223.9 202.6l5.7 -2.3 2.9 4 -5.1 2.9Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M124 187.5l8 -3.2 4 5.6 -7.2 4Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M233 176.5l8.2 -3.3 4.1 5.7 -7.4 4.1Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M378.1 207.2l5.4 -2.2 2.7 3.8 -4.9 2.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M297.3 200.1l6.1 -2.4 3 4.3 -5.5 3Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M238.2 177.7l7.2 -2.9 3.6 5 -6.5 3.6Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M161.4 212.8l12.1 -4.8 6 8.5 -10.9 6Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M151.7 192l10.6 -4.2 5.3 7.4 -9.5 5.3Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M249.6 187.7l8.1 -3.2 4.1 5.7 -7.3 4.1Z" fill="#d6eaf0" stroke="#bcd5dc" stroke-width=".7"/><path d="M98.5 184.4l10 -4 5 7 -9 5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/>
+<use href="#s-mackerel" x="84" y="108" width="210" height="105" transform="rotate(-10 189 160)"/><use href="#s-mackerel" x="140" y="114" width="210" height="105" transform="rotate(-9 245 166)"/><use href="#s-mackerel" x="196" y="120" width="210" height="105" transform="rotate(-8 301 172)"/><use href="#s-mackerel" x="252" y="126" width="210" height="105" transform="rotate(-7 357 178)"/>
+<path d="M90 221l6.5 -3.3 2.6 5.2 -6.5 2Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M119.5 217.6l10.1 -5 4 8.1 -10.1 3Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M339 215.3l11.6 -5.8 4.7 9.3 -11.6 3.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M100.7 209.9l7 -3.5 2.8 5.6 -7 2.1Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M218.8 211.2l7.2 -3.6 2.9 5.8 -7.2 2.2Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M90.5 208.5l9.1 -4.5 3.6 7.2 -9.1 2.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M450.8 208.5l9.1 -4.5 3.6 7.3 -9.1 2.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M319.5 208l11.5 -5.8 4.6 9.2 -11.5 3.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M337.2 217.6l11.6 -5.8 4.7 9.3 -11.6 3.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M343.5 208.4l8.3 -4.2 3.3 6.7 -8.3 2.5Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M249.4 210.4l6.9 -3.4 2.8 5.5 -6.9 2.1Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M233.6 218.7l9.9 -4.9 3.9 7.9 -9.9 3Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M338.5 219l11.1 -5.6 4.4 8.9 -11.1 3.3Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M284.5 206l8.1 -4 3.2 6.4 -8.1 2.4Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M446.7 216.7l10.4 -5.2 4.2 8.3 -10.4 3.1Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M397.2 212.4l10.6 -5.3 4.2 8.5 -10.6 3.2Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M216.6 214.6l6.1 -3 2.4 4.9 -6.1 1.8Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M293 206l9.1 -4.5 3.6 7.3 -9.1 2.7Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M266.3 212.2l6.9 -3.5 2.8 5.5 -6.9 2.1Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M269.1 209l9.2 -4.6 3.7 7.3 -9.2 2.8Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M116.7 206.4l10.6 -5.3 4.2 8.5 -10.6 3.2Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/><path d="M293.9 218.9l11.1 -5.6 4.5 8.9 -11.1 3.3Z" fill="#f7fbfc" stroke="#bcd5dc" stroke-width=".7"/>
+<polygon points="68,218 472,218 458,352 82,352" fill="url(#sty-front)"/>
+<polygon points="68,218 472,218 458,352 82,352" fill="url(#sty-dots)"/>
+<path d="M68 218H472" stroke="#fff" stroke-width="4"/><path d="M70 224H470" stroke="#cfd9de" stroke-width="1.5"/>
+<path d="M82 352H458" stroke="#c4ced3" stroke-width="2"/>
+<text x="270" y="300" text-anchor="middle" font-size="40" font-weight="900" fill="#1f55a0" letter-spacing="4">동해마켓</text>
+<text x="270" y="330" text-anchor="middle" font-size="16" font-weight="800" fill="#1f55a0" letter-spacing="8">포항 수산물</text>
+<path d="M404 214L414 120" stroke="#b08a5a" stroke-width="3"/>
+<g transform="rotate(5 420 84)">
+ <path d="M352 40L488 34 492 128 356 134Z" fill="url(#g-cardboard)" stroke="#a37a46" stroke-width="1.5"/>
+ <path d="M354 46L488 40" stroke="#a9824f" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>
+ <text id="heroTagName" x="422" y="76" text-anchor="middle" font-size="21" font-weight="900" fill="#1b1612">오늘 고등어</text>
+ <text id="heroTagPrice" x="422" y="114" text-anchor="middle" font-size="31" font-weight="900" fill="#b42e1b">4,000원</text>
+</g>
+<g transform="rotate(-12 112 96)">
+ <circle cx="112" cy="96" r="50" fill="#fffdf6" stroke="#b42e1b" stroke-width="4.5"/>
+ <circle cx="112" cy="96" r="42" fill="none" stroke="#b42e1b" stroke-width="1.6"/>
+ <text id="heroStamp1" x="112" y="90" text-anchor="middle" font-size="22" font-weight="900" fill="#b42e1b">손질</text>
+ <text id="heroStamp2" x="112" y="117" text-anchor="middle" font-size="22" font-weight="900" fill="#b42e1b">무료</text>
+</g>
+</svg>
+      </div>
+      <div>
+        <p class="where">포항 죽도시장 근처 · 작은 수산물 가게</p>
+        <h1 id="hero-title">그날 들어온 <em>동해 생선</em>을 손질해 드립니다</h1>
+        <p class="sub">문자로 미리 주문하시면 손질해 두었다가, 오실 때 바로 건네 드립니다. 집에서는 굽고 끓이기만 하세요.</p>
+        <div class="acts" data-cta>
+          <a class="btn primary" href="#order"><svg class="ic"><use href="#i-sms"/></svg>문자로 주문하기</a>
+          <a class="btn line js-tel" href="tel:000-0000-0000"><svg class="ic"><use href="#i-tel"/></svg><span class="js-telnum num">000-0000-0000</span></a>
+        </div>
+        <p class="facts"><span><b id="heroDate">12월 9일</b> 입고</span><span>오늘 <b id="heroCount">5가지</b> 생선</span><span id="heroHours">오전 7시 ~ 오후 7시</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="today" aria-labelledby="today-title" style="padding-top:20px">
+    <div class="wrap">
+      <div class="boardhead">
+        <div>
+          <h2 id="today-title">오늘의 입고판</h2>
+          <p class="lead" style="margin:0">그날 배로 들어온 것만 팝니다. 다 팔리면 그날은 끝입니다.</p>
+        </div>
+        <span class="datechip" id="boardDate">12월 9일 기준</span>
+      </div>
+      <div class="grid" id="board"></div>
+      <p class="small examplenote">가격과 품목은 소개용 예시입니다. 무게와 크기에 따라 실제 금액은 조금씩 달라질 수 있습니다.</p>
+    </div>
+  </section>
+
+  <section class="band mack" id="mackerel" aria-labelledby="mack-title">
+    <div class="wrap">
+      <h2 id="mack-title">손질 고등어, 이렇게 해 드립니다</h2>
+      <p class="lead">동해마켓 대표 상품입니다. 비린내의 원인인 내장과 핏물을 깨끗이 빼고, 요리에 맞는 모양으로 손질해 드립니다.</p>
+      <div class="cuts">
+        <article class="cut"><svg viewBox="0 0 120 60" aria-hidden="true"><use href="#s-cut-butterfly"/></svg><h3>구이용 반 갈라</h3><p>등을 갈라 활짝 펼칩니다. 프라이팬에 그대로 올리면 됩니다.</p><span class="for">추천: 고등어구이</span></article>
+        <article class="cut"><svg viewBox="0 0 120 60" aria-hidden="true"><use href="#s-cut-chunk"/></svg><h3>조림용 토막</h3><p>양념이 잘 배도록 먹기 좋은 크기로 토막 냅니다.</p><span class="for">추천: 무 고등어조림</span></article>
+        <article class="cut"><svg viewBox="0 0 120 60" aria-hidden="true"><use href="#s-cut-fillet"/></svg><h3>뼈 발라 순살</h3><p>가시를 발라 두 장으로 뜹니다. 아이 반찬에 좋습니다.</p><span class="for">추천: 아이 반찬, 고등어 스테이크</span></article>
+        <article class="cut"><svg viewBox="0 0 120 60" aria-hidden="true"><use href="#s-cut-whole"/></svg><h3>통째로</h3><p>내장만 빼고 모양은 그대로 둡니다. 직접 손질하실 분께.</p><span class="for">추천: 통구이, 숯불</span></article>
+      </div>
+      <a class="btn primary js-quick" data-fish="고등어" href="#order">고등어 주문에 담기</a>
+    </div>
+  </section>
+
+  <section class="band" id="order" aria-labelledby="order-title" data-cta>
+    <div class="wrap">
+      <h2 id="order-title">문자 주문 도우미</h2>
+      <p class="lead">고르기만 하면 주문 문자가 완성됩니다. 보내기 버튼을 누르면 휴대폰 문자 앱이 열립니다.</p>
+
+      <div class="again" id="again" hidden>
+        <p><b>지난번 주문 그대로 하실래요?</b><br><span id="againText" class="small"></span></p>
+        <button type="button" class="btn soft" id="againBtn">그대로 담기</button>
+      </div>
+
+      <div class="ord">
+        <div class="left">
+          <div class="panel">
+            <h3><span class="n">1</span>생선과 손질 고르기</h3>
+            <div class="chips" id="pickFish" role="radiogroup" aria-label="생선 고르기"></div>
+            <div class="sub-step">
+              <span class="lab" id="cutLab">손질 방법</span>
+              <div class="chips" id="pickCut" role="radiogroup" aria-labelledby="cutLab"></div>
+            </div>
+            <div class="sub-step">
+              <span class="lab" id="qtyLab">양</span>
+              <div class="qty" role="group" aria-labelledby="qtyLab">
+                <button type="button" id="qMinus" aria-label="하나 빼기">−</button>
+                <output id="qVal" aria-live="polite">1마리</output>
+                <button type="button" id="qPlus" aria-label="하나 더하기">+</button>
+              </div>
+            </div>
+            <div class="addrow">
+              <button type="button" class="btn line" id="addBtn">주문에 담기</button>
+              <span class="small" id="pickPrice"></span>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <h3><span class="n">2</span>찾으러 오실 시간과 이름</h3>
+            <div class="sub-step" style="margin-top:0">
+              <label for="pickTime">찾으러 오실 시간</label>
+              <select id="pickTime"></select>
+            </div>
+            <div class="sub-step">
+              <label for="custName">이름 (선택)</label>
+              <input type="text" id="custName" placeholder="예) 김○○" autocomplete="name">
+            </div>
+            <p class="small ordinfo">가게에서 직접 받아 가시는 주문만 받습니다. 택배는 문자로 먼저 물어봐 주세요.</p>
+          </div>
+        </div>
+
+        <div class="right">
+          <div class="panel">
+            <h3><span class="n">3</span>담은 생선</h3>
+            <ul class="cartlist" id="cartList" aria-live="polite"></ul>
+            <div class="total"><span>예상 금액</span><b class="num" id="cartTotal">0원</b></div>
+            <p class="small" id="cartNote" style="margin-top:4px">최종 금액은 손질 후 무게를 보고 답장으로 알려 드립니다.</p>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <h3><span class="n">4</span>보낼 문자 확인</h3>
+            <label class="sr" for="msg">보낼 문자 내용</label>
+            <textarea id="msg"></textarea>
+            <div class="sendrow">
+              <a class="btn primary" id="sendSms" href="#" aria-disabled="true"><svg class="ic"><use href="#i-sms"/></svg>문자 앱으로 보내기</a>
+              <a class="btn kakao js-kakao" id="sendKakao" aria-disabled="true" hidden><svg class="ic"><use href="#i-talk"/></svg>카톡으로 보내기</a>
+              <button type="button" class="btn soft" id="copyMsg"><svg class="ic"><use href="#i-copy"/></svg>내용 복사하기</button>
+            </div>
+            <p class="small" style="margin-top:10px">문자 앱이 열리지 않으면 내용을 복사해서 <b class="num js-telnum">000-0000-0000</b>으로 보내 주세요.</p>
+            <p class="small js-kakao" style="margin-top:6px" hidden>카톡으로 보내기를 누르면 주문 내용이 복사되고 동해마켓 카카오톡 채팅방이 열립니다. 채팅창에 <b>붙여넣기</b> 후 전송해 주세요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="process" aria-labelledby="process-title" style="background:var(--bg2)">
+    <div class="wrap">
+      <h2 id="process-title">손질은 이렇게 합니다</h2>
+      <p class="lead">주문을 받으면 찾으러 오시는 시간에 맞춰 그때 손질합니다. 미리 손질해 쌓아 두지 않습니다.</p>
+      <ol class="steps">
+        <li>
+          <svg viewBox="0 0 240 110" aria-hidden="true"><use href="#s-mackerel" x="6" y="22" width="176" height="88"/><use href="#s-knife" x="118" y="26" width="116" height="23" transform="rotate(-16 176 37)"/></svg>
+          <h3>내장 빼기</h3><p>비린내의 원인인 내장과 검은 막을 바로 걷어 냅니다.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 240 110" aria-hidden="true"><use href="#s-cut-butterfly" x="40" y="30" width="160" height="80"/><g fill="#7cc0e0"><path d="M60 14q6 10 0 14-6-4 0-14Z"/><path d="M110 6q6 10 0 14-6-4 0-14Z"/><path d="M160 14q6 10 0 14-6-4 0-14Z"/><path d="M200 26q5 8 0 11-5-3 0-11Z"/></g></svg>
+          <h3>핏물 씻기</h3><p>뼈 사이 핏물까지 찬물로 깨끗이 씻어 냅니다.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 240 110" aria-hidden="true"><use href="#s-tray" x="10" y="2" width="220" height="110"/></svg>
+          <h3>이름 붙여 포장</h3><p>얼음과 함께 담고 주문하신 분 이름을 붙여 둡니다.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="promise" aria-labelledby="promise-title">
+    <div class="wrap">
+      <div class="promise">
+        <div class="stamp" aria-hidden="true">
+          <svg viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="72" fill="none" stroke="#b42e1b" stroke-width="6"/>
+            <circle cx="80" cy="80" r="62" fill="none" stroke="#b42e1b" stroke-width="2"/>
+            <text x="80" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#b42e1b">동해마켓</text>
+            <text x="80" y="96" text-anchor="middle" font-size="31" font-weight="900" fill="#b42e1b">교환</text>
+            <text x="80" y="122" text-anchor="middle" font-size="17" font-weight="800" fill="#b42e1b">약속</text>
+          </svg>
+        </div>
+        <div>
+          <h2 id="promise-title">상한 물건은 교환해 드립니다</h2>
+          <p>동해마켓에서 사 가신 생선이 상해 있었다면, 다른 생선으로 바꿔 드리거나 돈을 돌려 드립니다.</p>
+          <ol>
+            <li><b>사 가신 날 안에</b> 문자나 전화로 알려 주세요.</li>
+            <li>상한 부분 <b>사진을 함께 보내</b> 주시면 더 빨리 처리됩니다.</li>
+            <li>가게에 오셔서 바꿔 가시거나, 원하시면 환불해 드립니다.</li>
+          </ol>
+          <p class="small" style="margin-top:12px">사 가신 뒤 상온에 오래 두셨다면 교환이 어려울 수 있습니다. 보관법은 아래 자주 묻는 질문을 봐 주세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="story" aria-labelledby="story-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="story">
+        <div>
+          <h2 id="story-title">작은 가게라서 할 수 있는 일</h2>
+          <p>동해마켓은 죽도시장 근처 골목의 작은 가게입니다. 새벽 위판장에서 그날 들어온 생선을 직접 보고 골라 옵니다.</p>
+          <p>많이 들여놓지 않습니다. 그날 팔 만큼만 가져와서, 주문받은 만큼 그때그때 손질합니다. 그래서 다 팔리면 그날은 문을 일찍 닫기도 합니다.</p>
+        </div>
+        <div class="quote">
+          <b>처음 오셨나요?</b>
+          무엇을 살지 몰라도 괜찮습니다. 드실 인원과 요리(구이, 조림, 탕)만 문자로 알려 주시면, 오늘 들어온 것 중 좋은 생선으로 골라 드립니다.
+          <b style="margin-top:14px">단골이시라면</b>
+          주문 도우미가 지난번 주문을 기억해 둡니다. 같은 휴대폰이라면 "그대로 담기" 한 번이면 됩니다.
+        </div>
+      </div>
+      <div id="reviewWrap" hidden>
+        <h3 style="margin-top:32px">손님 후기</h3>
+        <div class="reviews" id="reviews"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq" aria-labelledby="faq-title" style="background:var(--bg2)">
+    <div class="wrap">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+      <p class="lead">더 궁금한 점은 문자로 편하게 물어봐 주세요.</p>
+      <div class="faq">
+        <details><summary>손질은 얼마나 걸리나요?</summary><p>고등어 몇 마리는 10분 안팎입니다. 미리 문자로 주문하시면 오시는 시간에 맞춰 준비해 두어서 기다리지 않으셔도 됩니다.</p></details>
+        <details><summary>손질 비용을 따로 받나요?</summary><p id="faqFee">아니요. 손질은 무료입니다.</p></details>
+        <details><summary>집에 가져가서 어떻게 보관하나요?</summary><p>그날 드실 것은 냉장고에 두고 하루 안에 드세요. 오래 두실 것은 한 번 먹을 만큼씩 나눠 랩으로 싸서 바로 냉동하시면 2~3주 정도 괜찮습니다.</p></details>
+        <details><summary>주문한 날 못 찾으러 가면 어떻게 하나요?</summary><p>문자로 미리 알려 주세요. 손질 전이면 시간을 바꿔 드리고, 이미 손질했다면 얼음에 넣어 다음 날 오전까지 보관해 드립니다.</p></details>
+        <details><summary>택배도 되나요?</summary><p>지금은 가게에서 직접 받아 가시는 주문만 받습니다. 사정이 있으시면 문자로 먼저 물어봐 주세요.</p></details>
+        <details><summary>카드 결제나 계좌 이체 되나요?</summary><p>카드, 현금, 계좌 이체 모두 됩니다. 계좌는 가게에서 직접 알려 드립니다.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <h2 id="visit-title">찾아오시는 길</h2>
+      <p class="lead">죽도시장 구경하시는 길에 들러 주세요.</p>
+      <div class="visit">
+        <div class="info">
+          <dl>
+            <dt>위치</dt><dd id="vPlace">포항 죽도시장 근처</dd>
+            <dt>영업시간</dt><dd id="vHours">오전 7시 ~ 오후 7시</dd>
+            <dt>쉬는 날</dt><dd id="vOff">매월 둘째·넷째 일요일</dd>
+            <dt>주차</dt><dd id="vPark">죽도시장 공영주차장 이용</dd>
+            <dt>문자·전화</dt><dd class="num js-telnum">000-0000-0000</dd>
+          </dl>
+          <div class="acts" data-cta>
+            <a class="btn primary" href="#order"><svg class="ic"><use href="#i-sms"/></svg>문자 주문</a>
+            <a class="btn line js-tel" href="tel:000-0000-0000"><svg class="ic"><use href="#i-tel"/></svg>전화</a>
+            <a class="btn kakao js-kakao" id="askKakao" hidden><svg class="ic"><use href="#i-talk"/></svg>카톡 문의</a>
+          </div>
+        </div>
+        <figure class="map" style="margin:0">
+          <svg viewBox="0 0 320 200" role="img" aria-label="죽도시장 옆 골목에 동해마켓이 있는 예시 약도">
+            <rect width="320" height="200" fill="var(--tray)"/>
+            <path d="M0 150Q80 140 160 150T320 146V200H0Z" fill="#7cc0e0" opacity=".45"/>
+            <path d="M0 96H320M118 0V200" stroke="var(--paper)" stroke-width="16"/>
+            <path d="M118 96H210V60" stroke="var(--paper)" stroke-width="9" fill="none"/>
+            <rect x="140" y="104" width="120" height="36" rx="6" fill="#c9b48a" opacity=".55"/>
+            <text x="200" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">죽도시장</text>
+            <circle cx="210" cy="52" r="15" fill="#b42e1b"/>
+            <text x="210" y="57" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">동</text>
+            <text x="232" y="57" font-size="13" font-weight="800" fill="var(--ink)">동해마켓</text>
+            <text x="14" y="88" font-size="11" fill="var(--mute)">큰길</text>
+            <text x="14" y="190" font-size="11" fill="#0e4a66">동해 방면</text>
+          </svg>
+          <figcaption class="small" style="padding:10px 16px">약도는 소개용 예시입니다.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>동해마켓</b> · 포항 죽도시장 근처 · 그날 들어온 동해 생선을 손질해 드립니다</p>
+    <p style="margin-top:6px">동해마켓은 소개용으로 만든 가상의 가게입니다. 전화번호, 가격, 약도는 모두 예시입니다.</p>
+  </div>
+</footer>
+
+<nav class="bar" aria-label="빠른 주문">
+  <a class="btn primary" href="#order"><svg class="ic"><use href="#i-sms"/></svg>문자 주문 <span class="badge" id="barCount" hidden>0</span></a>
+  <a class="btn line js-tel" href="tel:000-0000-0000" aria-label="전화 걸기"><svg class="ic"><use href="#i-tel"/></svg>전화</a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const jo = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return w + ((c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? a : b); };
+  const joList = (arr, a, b) => arr.slice(0, -1).join(', ') + (arr.length > 1 ? ', ' : '') + jo(arr[arr.length - 1], a, b);
+  const KEY = 'dhm-last-order';
+  const FISH_ART = { mackerel:1, yellowtail:1, sandfish:1, flounder:1, crab:1, gwamegi:1 };
+
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+  const md = s => { const p = String(s).split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일'; };
+  const hourTxt = t => t < 12 ? '오전 ' + t + '시' : t === 12 ? '낮 12시' : '오후 ' + (t - 12) + '시';
+  const telDigits = () => String(가게.전화).replace(/[^0-9+]/g, '');
+  const priced = f => typeof f.가격 === 'number' && f.가격 > 0;
+  /* 카카오톡 주소: 오픈채팅(open.kakao.com/o/…) 또는 채널(pf.kakao.com/_…)만 허용한다 */
+  const kakaoUrl = () => {
+    const u = String(가게.카카오채널 || '').trim();
+    const o = u.match(/^https:\/\/open\.kakao\.com\/o\/([A-Za-z0-9]+)\/?$/);
+    if (o) return 'https://open.kakao.com/o/' + o[1];
+    const m = u.match(/^https:\/\/pf\.kakao\.com\/(_[A-Za-z0-9]+)(\/chat)?\/?$/);
+    return m ? 'https://pf.kakao.com/' + m[1] + '/chat' : '';
+  };
+  const avail = () => 오늘의생선.filter(f => f.상태 !== '품절');
+
+  function art(f) {
+    if (f.사진) return '<img src="' + esc(f.사진) + '" alt="' + esc(f.이름) + ' 사진" loading="lazy">';
+    const id = FISH_ART[f.그림] ? f.그림 : 'mackerel';
+    return '<svg viewBox="0 0 120 60" role="img" aria-label="' + esc(f.이름) + ' 그림"><use href="#s-' + id + '"/></svg>';
+  }
+  function tagHTML(f) {
+    return priced(f)
+      ? '<span class="ptag"><span class="num">' + won(f.가격) + '</span> <small>/ ' + esc(f.단위) + '</small></span>'
+      : '<span class="ptag ask">오늘 시세 · 문자 문의</span>';
+  }
+  const stClass = s => s === '많음' ? 'many' : s === '조금' ? 'few' : 'out';
+
+  /* ---------- 가게 정보 반영 ---------- */
+  function renderShop() {
+    $$('.js-telnum').forEach(e => e.textContent = 가게.전화);
+    $$('.js-tel').forEach(e => e.href = 'tel:' + telDigits());
+    const kk = kakaoUrl();
+    $$('.js-kakao').forEach(e => e.hidden = !kk);
+    if (kk) $('#askKakao').href = kk; else $('#askKakao').removeAttribute('href');
+    const hours = hourTxt(가게.여는시간) + ' ~ ' + hourTxt(가게.닫는시간);
+    $('#heroHours').textContent = hours;
+    $('#vHours').textContent = hours;
+    $('#vPlace').textContent = 가게.위치;
+    $('#vOff').textContent = 가게.쉬는날;
+    $('#vPark').textContent = 가게.주차;
+    $('#heroDate').textContent = md(가게.입고날짜);
+    $('#boardDate').textContent = md(가게.입고날짜) + ' 기준';
+    $('#heroCount').textContent = avail().length + '가지';
+    const free = !가게.손질비;
+    $('#heroStamp1').textContent = free ? '손질' : '당일';
+    $('#heroStamp2').textContent = free ? '무료' : '손질';
+    $('#faqFee').textContent = free ? '아니요. 손질은 무료입니다.' : '손질비는 1' + '개당 ' + won(가게.손질비) + '입니다. 주문 도우미의 예상 금액에 함께 계산됩니다.';
+    const lead = 오늘의생선.find(f => f.이름 === '고등어' && priced(f) && f.상태 !== '품절') || avail().find(priced);
+    if (lead) { $('#heroTagName').textContent = '오늘 ' + lead.이름; $('#heroTagPrice').textContent = won(lead.가격); }
+    else { $('#heroTagName').textContent = '오늘 생선'; $('#heroTagPrice').textContent = '문자 문의'; }
+
+    const stale = 가게.입고날짜 !== todayStr();
+    $('#stale').hidden = !stale;
+    if (stale) $('#staleText').textContent = md(가게.입고날짜) + ' 기준 정보입니다. 오늘 들어온 생선과 가격은 문자로 확인해 주세요.';
+  }
+
+  /* ---------- 입고판 ---------- */
+  function renderBoard() {
+    $('#board').innerHTML = 오늘의생선.map((f, i) => {
+      const out = f.상태 === '품절';
+      return '<article class="card' + (out ? ' out' : '') + '">' +
+        '<div class="pic">' + art(f) + '</div>' +
+        '<div class="body"><div class="row"><h3>' + esc(f.이름) + '</h3><span class="st ' + stClass(f.상태) + '">' + esc(f.상태) + '</span></div>' +
+        tagHTML(f) +
+        '<p class="memo">' + esc(f.메모) + '</p>' +
+        (out ? '<button type="button" class="btn soft add" disabled aria-disabled="true">오늘은 품절</button>'
+             : '<button type="button" class="btn line add" data-i="' + i + '">주문에 담기</button>') +
+        '</div></article>';
+    }).join('');
+
+    const rv = 손님후기.filter(r => r && r.내용);
+    $('#reviewWrap').hidden = !rv.length;
+    $('#reviews').innerHTML = rv.map(r => '<figure class="review" style="margin:0"><p>' + esc(r.내용) + '</p><figcaption class="small">' + esc(r.이름) + (r.날짜 ? ' · ' + esc(r.날짜) : '') + '</figcaption></figure>').join('');
+  }
+
+  /* ---------- 주문 도우미 ---------- */
+  let cart = [];
+  let sel = { i: -1, cut: 0, q: 1 };
+  let msgEdited = false;
+
+  function renderPick() {
+    if (sel.i < 0 || !오늘의생선[sel.i] || 오늘의생선[sel.i].상태 === '품절') sel.i = 오늘의생선.findIndex(f => f.상태 !== '품절');
+    $('#pickFish').innerHTML = 오늘의생선.map((f, i) =>
+      '<button type="button" class="chip" role="radio" aria-checked="' + (i === sel.i) + '" data-i="' + i + '"' + (f.상태 === '품절' ? ' disabled' : '') + '>' +
+      esc(f.이름) + (f.상태 === '품절' ? ' (품절)' : '') + '</button>').join('');
+    const f = 오늘의생선[sel.i];
+    if (!f) { $('#pickCut').innerHTML = ''; $('#addBtn').disabled = true; return; }
+    $('#addBtn').disabled = false;
+    if (sel.cut >= f.손질.length) sel.cut = 0;
+    $('#pickCut').innerHTML = f.손질.map((c, k) =>
+      '<button type="button" class="chip" role="radio" aria-checked="' + (k === sel.cut) + '" data-k="' + k + '">' + esc(c) + '</button>').join('');
+    $('#qVal').textContent = sel.q + f.단위;
+    $('#qMinus').disabled = sel.q <= 1;
+    $('#pickPrice').textContent = priced(f) ? won(f.가격 * sel.q) + ' (예상)' : '오늘 시세 · 답장으로 안내';
+  }
+
+  function addToCart(i, cutIdx, q, silent) {
+    const f = 오늘의생선[i];
+    if (!f || f.상태 === '품절') return false;
+    const cut = f.손질[cutIdx] || f.손질[0] || '';
+    const hit = cart.find(c => c.이름 === f.이름 && c.손질 === cut);
+    if (hit) hit.수량 = Math.min(hit.수량 + q, 99);
+    else cart.push({ 이름: f.이름, 손질: cut, 수량: q, 단위: f.단위 });
+    msgEdited = false;
+    renderCart();
+    if (!silent) toast(f.이름 + ' ' + q + f.단위 + ' (' + cut + ') 담았습니다');
+    return true;
+  }
+
+  function lineTotal(c) {
+    const f = 오늘의생선.find(x => x.이름 === c.이름);
+    if (!f || !priced(f)) return null;
+    return (f.가격 + (가게.손질비 || 0)) * c.수량;
+  }
+
+  function renderCart() {
+    const list = $('#cartList');
+    if (!cart.length) list.innerHTML = '<li class="empty" style="background:none;padding:0">아직 담은 생선이 없습니다. 왼쪽에서 골라 "주문에 담기"를 눌러 주세요.</li>';
+    else list.innerHTML = cart.map((c, k) => {
+      const t = lineTotal(c);
+      return '<li><div class="t"><b>' + esc(c.이름) + ' ' + c.수량 + esc(c.단위) + '</b><span>' + esc(c.손질) + ' · ' +
+        (t == null ? '오늘 시세' : '<span class="num">' + won(t) + '</span>') + '</span></div>' +
+        '<button type="button" class="x" data-k="' + k + '" aria-label="' + esc(c.이름) + ' 빼기">×</button></li>';
+    }).join('');
+    let sum = 0; const ask = [];
+    cart.forEach(c => { const t = lineTotal(c); if (t == null) ask.push(c.이름); else sum += t; });
+    $('#cartTotal').textContent = cart.length ? (ask.length && !sum ? '시세 문의' : '약 ' + won(sum)) : '0원';
+    $('#cartNote').textContent = (ask.length ? joList(ask, '은', '는') + ' 오늘 시세라 금액에서 빠져 있습니다. ' : '') + '최종 금액은 손질 후 무게를 보고 답장으로 알려 드립니다.';
+    const n = cart.length;
+    $('#barCount').hidden = !n; $('#barCount').textContent = n;
+    buildMsg();
+  }
+
+  function renderTimes() {
+    const now = new Date(); const h = now.getHours(); const opts = [];
+    for (let t = Math.max(h + 1, 가게.여는시간); t < 가게.닫는시간; t++) opts.push('오늘 ' + hourTxt(t));
+    [9, 11, 14, 17].forEach(t => { if (t >= 가게.여는시간 && t < 가게.닫는시간) opts.push('내일 ' + hourTxt(t)); });
+    opts.push('시간은 문자로 따로 말씀드릴게요');
+    const prev = $('#pickTime').value;
+    $('#pickTime').innerHTML = opts.map(o => '<option>' + esc(o) + '</option>').join('');
+    if (opts.includes(prev)) $('#pickTime').value = prev;
+  }
+
+  function buildMsg() {
+    const send = $('#sendSms');
+    if (!cart.length) {
+      if (!msgEdited) $('#msg').value = '';
+      $('#msg').placeholder = '생선을 담으면 이곳에 주문 문자가 만들어집니다.';
+      send.setAttribute('aria-disabled', 'true'); send.removeAttribute('href');
+      setKakao(false);
+      return;
+    }
+    if (!msgEdited) {
+      let sum = 0; const ask = [];
+      cart.forEach(c => { const t = lineTotal(c); if (t == null) ask.push(c.이름); else sum += t; });
+      const name = $('#custName').value.trim();
+      const lines = ['[' + 가게.이름 + ' 주문]']
+        .concat(cart.map(c => '· ' + c.이름 + ' ' + c.수량 + c.단위 + ' - ' + c.손질))
+        .concat(['찾으러 갈 시간: ' + $('#pickTime').value]);
+      if (name) lines.push('이름: ' + name);
+      if (sum) lines.push('예상 금액: 약 ' + won(sum) + (ask.length ? ' (' + ask.join(', ') + ' 제외)' : ''));
+      if (ask.length) lines.push(ask.join(', ') + ' 가격도 알려 주세요.');
+      lines.push('최종 금액은 답장으로 알려 주세요.');
+      $('#msg').value = lines.join('\n');
+    }
+    updateSmsLink();
+  }
+
+  function updateSmsLink() {
+    const send = $('#sendSms');
+    const body = $('#msg').value;
+    setKakao(!!body.trim());
+    if (!body.trim()) { send.setAttribute('aria-disabled', 'true'); send.removeAttribute('href'); return; }
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    send.href = 'sms:' + telDigits() + (ios ? '&' : '?') + 'body=' + encodeURIComponent(body);
+    send.setAttribute('aria-disabled', 'false');
+  }
+
+  function setKakao(on) {
+    const k = $('#sendKakao'), url = kakaoUrl();
+    if (on && url) { k.href = url; k.setAttribute('aria-disabled', 'false'); }
+    else { k.removeAttribute('href'); k.setAttribute('aria-disabled', 'true'); }
+  }
+
+  /* 복사: 클립보드 API가 막히면 글상자를 선택해 복사한다 */
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+      try { const m = $('#msg'); m.focus(); m.select(); return document.execCommand('copy'); } catch (e2) { return false; }
+    }
+  }
+
+  function saveLast() {
+    try { localStorage.setItem(KEY, JSON.stringify({ cart: cart, time: $('#pickTime').value, name: $('#custName').value.trim() })); } catch (e) {}
+  }
+  function loadLast() {
+    try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && Array.isArray(v.cart) && v.cart.length ? v : null; } catch (e) { return null; }
+  }
+  function renderAgain() {
+    const last = loadLast();
+    $('#again').hidden = !last;
+    if (last) $('#againText').textContent = last.cart.map(c => c.이름 + ' ' + c.수량 + c.단위 + '(' + c.손질 + ')').join(', ');
+  }
+
+  let tt;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200); }
+
+  /* ---------- 이벤트 ---------- */
+  $('#board').addEventListener('click', e => {
+    const b = e.target.closest('button.add[data-i]'); if (!b) return;
+    const i = +b.dataset.i;
+    addToCart(i, 0, 1);
+    sel = { i: i, cut: 0, q: 1 }; renderPick();
+  });
+  $$('.js-quick').forEach(a => a.addEventListener('click', () => {
+    const i = 오늘의생선.findIndex(f => f.이름 === a.dataset.fish && f.상태 !== '품절');
+    if (i >= 0) { sel = { i: i, cut: 0, q: 1 }; renderPick(); toast(jo(a.dataset.fish, '을', '를') + ' 골랐습니다. 손질 방법을 골라 담아 주세요.'); }
+  }));
+  $('#pickFish').addEventListener('click', e => {
+    const b = e.target.closest('.chip[data-i]'); if (!b || b.disabled) return;
+    sel = { i: +b.dataset.i, cut: 0, q: 1 }; renderPick();
+  });
+  $('#pickCut').addEventListener('click', e => {
+    const b = e.target.closest('.chip[data-k]'); if (!b) return;
+    sel.cut = +b.dataset.k; renderPick();
+  });
+  $('#qMinus').addEventListener('click', () => { if (sel.q > 1) { sel.q--; renderPick(); } });
+  $('#qPlus').addEventListener('click', () => { if (sel.q < 99) { sel.q++; renderPick(); } });
+  $('#addBtn').addEventListener('click', () => { if (addToCart(sel.i, sel.cut, sel.q)) { sel.q = 1; renderPick(); } });
+  $('#cartList').addEventListener('click', e => {
+    const b = e.target.closest('.x[data-k]'); if (!b) return;
+    const c = cart.splice(+b.dataset.k, 1)[0]; msgEdited = false; renderCart();
+    if (c) toast(jo(c.이름, '을', '를') + ' 뺐습니다');
+  });
+  $('#pickTime').addEventListener('change', () => { msgEdited = false; buildMsg(); });
+  $('#custName').addEventListener('input', () => { msgEdited = false; buildMsg(); });
+  $('#msg').addEventListener('input', () => { msgEdited = true; updateSmsLink(); });
+  $('#sendSms').addEventListener('click', () => { if (cart.length) { saveLast(); toast('문자 앱을 여는 중입니다. 열리지 않으면 "내용 복사하기"를 눌러 주세요.'); } });
+  $('#copyMsg').addEventListener('click', async () => {
+    const t = $('#msg').value;
+    if (!t.trim()) { toast('먼저 생선을 담아 주세요'); return; }
+    const ok = await copyText(t);
+    if (cart.length) saveLast();
+    toast(ok ? '복사했습니다. ' + 가게.전화 + '으로 문자에 붙여 넣어 보내 주세요.' : '복사가 안 됩니다. 글자를 길게 눌러 직접 복사해 주세요.');
+  });
+  $('#sendKakao').addEventListener('click', e => {
+    const t = $('#msg').value;
+    if (!t.trim() || !kakaoUrl()) { e.preventDefault(); toast('먼저 생선을 담아 주세요'); return; }
+    /* 복사를 끝낸 뒤 같은 탭에서 채팅방으로 이동한다(새 탭은 앱 안 브라우저에서 막히는 경우가 많다) */
+    e.preventDefault();
+    if (cart.length) saveLast();
+    const url = kakaoUrl();
+    copyText(t).then(ok => {
+      if (!ok) { toast('복사가 안 됐습니다. 위 글을 길게 눌러 복사한 뒤 카톡에 붙여 넣어 주세요.'); setTimeout(() => { location.href = url; }, 2500); return; }
+      toast('주문 내용을 복사했습니다. 카톡 채팅방에 붙여넣기 후 전송해 주세요.');
+      setTimeout(() => { location.href = url; }, 900);
+    });
+  });
+  $('#againBtn').addEventListener('click', () => {
+    const last = loadLast(); if (!last) return;
+    let added = 0, missed = [];
+    last.cart.forEach(c => {
+      const i = 오늘의생선.findIndex(f => f.이름 === c.이름);
+      const f = 오늘의생선[i];
+      if (!f || f.상태 === '품절') { missed.push(c.이름); return; }
+      const k = Math.max(0, f.손질.indexOf(c.손질));
+      if (addToCart(i, k, c.수량 || 1, true)) added++;
+    });
+    if (last.time && [...$('#pickTime').options].some(o => o.value === last.time)) $('#pickTime').value = last.time;
+    if (last.name && !$('#custName').value) $('#custName').value = last.name;
+    msgEdited = false; buildMsg();
+    toast(added ? '지난번 주문을 담았습니다' + (missed.length ? ' (' + joList(missed, '은', '는') + ' 오늘 없음)' : '') : '지난번 생선이 오늘은 없습니다');
+  });
+
+  /* 화면에 주문 버튼이 이미 보이면 아래 고정 바를 숨겨 중복을 없앤다 */
+  const bar = $('.bar');
+  if ('IntersectionObserver' in window) {
+    const seen = new Set();
+    const ctaObs = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      bar.classList.toggle('away', seen.size > 0);
+    });
+    $$('[data-cta]').forEach(el => ctaObs.observe(el));
+  }
+
+  /* 휴대폰 메뉴 */
+  const menuBtn = $('#menuBtn'), nav = $('#nav');
+  const setMenu = open => { nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.lastChild.textContent = open ? '닫기' : '메뉴'; };
+  menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
+
+  function renderAll() { renderShop(); renderBoard(); renderPick(); renderTimes(); renderCart(); renderAgain(); }
+  window.동해마켓 = { 다시그리기: renderAll };
+  renderAll();
+}
+</script>
+</body>
+</html>
